@@ -376,316 +376,105 @@
     const STORAGE_MODEL_KEY = "moun_studio_gemini_model_v5";
 
     // =========================================================================
-    // 8-1. 8가지 완전 독립 인스타 레이아웃 컨셉 정의
+    // 8-1. 8종 완전 독립 인스타 레이아웃 컨셉 정의
     // =========================================================================
     const CONCEPTS = [
-      {
-        id: "magazine",
-        name: "매거진 화보형",
-        desc: "포스텔러 감성 · 좌측 타이포 · 아치 프레임 · 2×2 그리드 · 쿠폰 티켓",
-        isDark: false,
-        swatch: ["#FAF6F0", "#E85D4A"]
-      },
-      {
-        id: "tarot",
-        name: "골라보는 타로형",
-        desc: "미드나잇 별자리 · 부채꼴 타로 4장 · 번호별 리딩 스트립 · 플로팅 CTA",
-        isDark: true,
-        swatch: ["#130E26", "#E6C27A"]
-      },
-      {
-        id: "kakao_review",
-        name: "카톡 찐후기형",
-        desc: "잠금화면 알림 팝업 · 카톡 좌/우 말풍선 · 형광펜 메모지 · 앱 배너",
-        isDark: false,
-        swatch: ["#E5E9F0", "#FEE500"]
-      },
-      {
-        id: "shinjeom_ox",
-        name: "신점 팩트폭격형",
-        desc: "먹지·붉은 낙관 · 세로쓰기 · 좌/우 O·X 2단 분할 · TOP 3 랭킹 · 초대장",
-        isDark: true,
-        swatch: ["#171618", "#D9383A"]
-      },
-      {
-        id: "checklist",
-        name: "자가진단 체크리스트형",
-        desc: "파스텔 줄노트 · 표지 체크박스 · 5항목 자가진단 · 점수별 처방전 · 분할 CTA",
-        isDark: false,
-        swatch: ["#F2FBF7", "#10B981"]
-      },
-      {
-        id: "midnight_note",
-        name: "새벽 감성 노트형",
-        desc: "로즈·바이올렛 글로우 · 초승달 글래스 카드 · 3단 인사이트 · 네온 알약 CTA",
-        isDark: true,
-        swatch: ["#131126", "#F472B6"]
-      },
-      {
-        id: "halmakase",
-        name: "팩폭 할매·도사형",
-        desc: "할마카세 바이럴 · 경고 테이프 · 만화 말풍선 · 반말 Q&A · 부적 처방 · 강렬 CTA",
-        isDark: true,
-        swatch: ["#121212", "#FACC15"]
-      },
-      {
-        id: "palzza_test",
-        name: "사주 도감·테스트형",
-        desc: "팔자냥 바이럴 · 파스텔 도트 · 포토카드 표지 · 2×2 유형 도감 · 스탯 그래프",
-        isDark: false,
-        swatch: ["#FEF9C3", "#A78BFA"]
-      }
+      { id: "magazine", name: "매거진 화보형", desc: "포스텔러 감성 · 아치 표지 · 2×2 그리드 · 쿠폰 티켓", swatch: ["#FAF6F0", "#E85D4A"] },
+      { id: "tarot", name: "골라보는 타로형", desc: "미드나잇 별자리 · 부채꼴 타로 · 1~4번 가로 리딩", swatch: ["#150F2B", "#E6C27A"] },
+      { id: "kakao_review", name: "카톡 찐후기형", desc: "잠금화면 알림 · 카톡 말풍선 · 형광펜 별점 메모", swatch: ["#BACEE0", "#FEE500"] },
+      { id: "shinjeom_ox", name: "신점 팩트폭격형", desc: "먹지 세로쓰기 · 붉은 낙관 · 좌우 O/X · TOP3 랭킹", swatch: ["#151416", "#D9383A"] },
+      { id: "checklist", name: "자가진단 체크형", desc: "파스텔 민트 줄노트 · 5항목 체크 · 점수별 처방전", swatch: ["#F3FBF7", "#10B981"] },
+      { id: "midnight_note", name: "새벽 감성 노트형", desc: "로즈 글로우 · 글래스모피즘 · 심야 다이어리", swatch: ["#1E1636", "#F472B6"] },
+      { id: "halmakase", name: "👵 팩폭 할매형", desc: "할마카세 무드 · 경고 테이프 · 반말 팩폭 Q&A · 부적", swatch: ["#111113", "#FACC15"] },
+      { id: "palzza_test", name: "🐱 사주 도감형", desc: "팔자냥 무드 · 포토카드 표지 · TYPE 도감 · 스탯 바", swatch: ["#F3E8FF", "#8B5CF6"] }
     ];
 
     // =========================================================================
-    // 8-2. 기본 예시 주제 풀 (주제 입력창이 비어있을 때 자동 순환)
+    // 8-2. 토스트 알림 유틸
     // =========================================================================
-    const DEFAULT_TOPICS = {
-      random: [
-        "2027 정미년 대운 터지는 띠 TOP 4",
-        "그 사람, 지금 나한테 연락할까?",
-        "야 이놈아, 그 남자 아직도 못 잊었냐?",
-        "내 사주 캐릭터 유형 테스트 (친구 태그)",
-        "3개월 연락 두절 전 남친, 상담 5일 만에 연락 온 찐후기",
-        "재물운 꽉 막는 일상 속 최악의 습관"
-      ],
-      tarot: [
-        "그 사람, 지금 나한테 연락할까?",
-        "애매한 썸, 이 사람 나한테 진짜 진심일까?",
-        "지금 퇴사·이직, 움직여도 될 타이밍일까?"
-      ],
-      saju: [
-        "2027 정미년 대운 터지는 띠 TOP 4",
-        "2027년 인생 역전, 재물운 터지는 사주 특징",
-        "내 사주 속 귀인은 어디서 어떻게 만날까?"
-      ],
-      sinjeom: [
-        "연애운 막힌 사람 팩폭 (뼈 주의)",
-        "재물운 새는 습관 3가지, 당장 고쳐라",
-        "이번 달 반드시 거리 둬야 할 사람 유형"
-      ],
-      test: [
-        "내 사주 캐릭터 유형 테스트",
-        "사주로 보는 내 연애 MBTI 도감",
-        "2027년 내 사주 능력치 스탯 분석"
-      ],
-      review: [
-        "3개월 연락 두절 전 남친, 상담 5일 만에 연락 온 찐후기",
-        "사주 보고 이직 타이밍 잡아 연봉 20% 올린 후기",
-        "새벽 2시에 울다가 전화했는데 마음이 싹 정리된 후기"
-      ]
-    };
+    let toastTimer = null;
+    function showToast(msg, type = "info") {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      const styles = {
+        success: "bg-emerald-950/95 text-emerald-100 border-emerald-500/40",
+        warn: "bg-amber-950/95 text-amber-100 border-amber-500/40",
+        info: "bg-zinc-900/95 text-zinc-100 border-white/15"
+      };
+      el.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold shadow-2xl border max-w-[92vw] text-center ${styles[type] || styles.info}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
 
     // =========================================================================
-    // 8-3. 스마트 주제 반영 콘텐츠 생성기 (API 없을 때/실패 시에도 입력 주제 100% 반영!)
+    // 8-3. 카테고리별 기본 주제 & 캡션 생성기
+    // =========================================================================
+    const DEFAULT_TOPICS = {
+      random: ["2027년 대운 터지는 띠 TOP 3", "전 남친 연락 올까? 속마음 타로", "연애운 막힌 사람 특징 팩폭", "내 사주 캐릭터 유형 테스트"],
+      tarot: ["전 남친 연락 올까? 속마음 타로", "그 사람이 나한테 숨기는 진짜 마음", "이번 달 나에게 다가올 새로운 인연"],
+      saju: ["2027년 정미년 대운 터지는 띠 TOP 3", "내 사주에 숨어있는 재물운 터지는 시기", "2027년 상반기 이직·문서운 대박 띠"],
+      sinjeom: ["연애운 막힌 사람 공통점 팩폭", "재물운 새는 습관 3가지 (뼈 주의)", "이번 달 절대 가까이 두면 안 되는 사람"],
+      test: ["내 사주 캐릭터 유형 테스트", "사주로 보는 2027년 내 귀인 특징", "내 일주로 알아보는 연애 스타일 도감"],
+      review: ["새벽 2시 타로 보고 재회 성공한 찐후기", "소름 돋게 날짜까지 맞힌 신점 상담 후기", "이직 고민 한 번에 정리된 사주 상담 리뷰"]
+    };
+
+    function pickDefaultTopic(cat) {
+      const list = DEFAULT_TOPICS[cat] || DEFAULT_TOPICS.random;
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function buildCaption(topic, tag, conceptId) {
+      const hook = conceptId === "halmakase"
+        ? `⚠️ 뼈 맞을 준비됐지? [${topic}] 오늘 제대로 짚어준다.`
+        : conceptId === "palzza_test"
+        ? `🐱 친구 태그해서 같이 비교해 봐! [${topic}] 너는 어떤 유형이야?`
+        : conceptId === "tarot"
+        ? `🔮 눈 감고 딱 떠오르는 번호를 댓글로 남겨주세요! [${topic}]`
+        : `✨ [${topic}] 지금 내 흐름, 미리 알고 준비하면 달라집니다.`;
+
+      return `${hook}\n\n저장해두고 필요할 때마다 꺼내 보세요 📌\n내 생년월일시와 현재 상황에 딱 맞는 1:1 정밀 풀이가 궁금하다면?\n\n🎁 모두의 운세 모운(moun.co.kr) 혜택\n• 신규 가입 즉시 10,000코인 무료 지급\n• 첫 결제(3만 원 이상) 시 50% 추가 보너스\n• 타로 · 사주 · 신점 24시간 실시간 1:1 전화상담\n\n👉 프로필 링크에서 바로 확인하기\n\n#모두의운세모운 #모운 #${tag.replace(/\s+/g, "")} #사주 #타로 #신점 #2027신년운세 #운세추천 #연애운 #재물운`;
+    }
+
+    // =========================================================================
+    // 8-4. 주제 반영 스마트 템플릿 엔진 (API 키 없이도 8종 컨셉 맞춤 생성)
     // =========================================================================
     function buildSmartTopicData(rawTopic, category, conceptId) {
       const topic = (rawTopic || "").trim() || pickDefaultTopic(category);
-      const shortTopic = topic.length > 22 ? topic.slice(0, 22) + "…" : topic;
-
-      // 키워드 분석으로 맥락 맞춤 문구 생성
-      const isLove = /연애|재회|남친|여친|썸|속마음|연락|사랑|이별|짝사랑/.test(topic);
-      const isMoney = /재물|돈|금전|로또|투자|부자|수입|대박/.test(topic);
-      const isJob = /이직|퇴사|직장|취업|연봉|커리어|합격|사업/.test(topic);
-      const isNewYear = /2027|정미년|신년|내년|띠/.test(topic);
-
-      const tag = isLove ? "연애 · 속마음 리포트"
-        : isMoney ? "재물 · 금전운 리포트"
-        : isJob ? "이직 · 커리어 리포트"
-        : isNewYear ? "2027 정미년 신년운세"
-        : "모운 핵심 운세 리포트";
-
-      const splitTitle = (str) => {
-        if (str.includes("\n")) return str;
-        if (str.length <= 12) return str;
-        const mid = Math.floor(str.length / 2);
-        const spaceIdx = str.indexOf(" ", Math.max(0, mid - 3));
-        if (spaceIdx > 2 && spaceIdx < str.length - 2) {
-          return str.slice(0, spaceIdx) + "\n" + str.slice(spaceIdx + 1);
-        }
-        return str.slice(0, mid) + "\n" + str.slice(mid);
-      };
-
-      const s1Title = splitTitle(topic);
-
-      // 컨셉별 맞춤 구조 데이터 생성
-      if (conceptId === "tarot") {
-        return {
-          topic,
-          slide1: {
-            eyebrow: "오늘의 골라보는 타로",
-            title: s1Title,
-            subtitle: `'${shortTopic}'을(를) 떠올리며 1~4번 중 끌리는 카드를 직감으로 골라보세요.`,
-            badge: "1~4번 직감 선택"
-          },
-          slide2: {
-            title: `'${shortTopic}' 번호별 타로 리딩`,
-            items: [
-              { label: "1번", headline: "생각보다 빠른 반전의 신호", desc: isLove ? "상대도 자존심 때문에 망설일 뿐, 곧 가벼운 접점이 생겨요." : "막혀있던 흐름이 2주 안에 뜻밖의 계기로 풀리기 시작합니다." },
-              { label: "2번", headline: "조금만 더 기다려야 할 타이밍", desc: "지금 성급하게 움직이면 아쉬움이 남아요. 한 템포 숨 고르세요." },
-              { label: "3번", headline: "주변 귀인이 가져오는 결정적 기회", desc: "혼자 고민하기보다 신뢰할 수 있는 조언을 들을 때 답이 보입니다." },
-              { label: "4번", headline: "과감한 선택이 대박으로 이어짐", desc: "망설임을 내려놓고 먼저 시그널을 보낼수록 유리한 결과가 옵니다." }
-            ]
-          },
-          slide3: {
-            title: "이 카드를 뽑았다면? 지금 할 행동 3가지",
-            quote: `'${shortTopic}'의 핵심은 타이밍.\n감정보다 흐름을 먼저 읽는 사람이 이깁니다.`,
-            points: [
-              "밤늦은 충동적 결정보다 낮 시간대에 차분히 기준을 세우세요.",
-              "이번 주 목~토요일 사이 들어오는 작은 신호를 가볍게 넘기지 마세요.",
-              "제너럴 리딩은 큰 흐름일 뿐, 내 정확한 시기는 1:1 리딩으로 확인하세요."
-            ]
-          },
-          slide4: {
-            eyebrow: "타로 · 사주 · 신점 1:1 정밀 상담",
-            title: `'${shortTopic}',\n나만의 정확한 결과 확인하기`,
-            ctaButton: "프로필 링크에서 1:1 상담 확인하기 →"
-          },
-          caption: buildCaption(topic, tag, "tarot")
-        };
-      }
-
-      if (conceptId === "kakao_review") {
-        return {
-          topic,
-          slide1: {
-            eyebrow: "방금 전 · 모운 찐후기",
-            title: s1Title,
-            subtitle: `"진짜 선생님이 말씀하신 날짜에 그대로 일어나서 소름 돋았어요..."`,
-            badge: "★★★★★ 5.0 실제 후기"
-          },
-          slide2: {
-            title: "실제 내담자님의 리얼 대화 기록",
-            items: [
-              { label: "내담자", headline: `'${shortTopic}' 때문에 너무 답답했어요`, desc: "혼자 밤새 검색만 하다가 도저히 안 되겠어서 새벽에 전화했어요." },
-              { label: "상담사", headline: "지금 막힌 원인과 시기가 딱 보이네요", desc: "구구절절 말하기도 전에 제 현재 상황과 성향을 그대로 짚으셨어요." },
-              { label: "내담자", headline: "그래서 언제쯤 풀릴까요? ㅠㅠ", desc: "구체적인 날짜랑 제가 당장 해야 할 행동까지 딱 정리해 주셨어요." },
-              { label: "후기", headline: "말씀하신 그대로 딱 이뤄졌어요!!", desc: "희망고문 없이 현실적으로 알려주셔서 믿고 따랐더니 대박 났어요!" }
-            ]
-          },
-          slide3: {
-            title: "내담자님이 형광펜 친 핵심 포인트",
-            quote: `"${shortTopic},\n혼자 앓지 말고 진작 물어볼 걸 그랬어요."`,
-            points: [
-              "가입 즉시 받은 무료 10,000코인으로 부담 없이 첫 상담을 시작했어요.",
-              "24시간 대기 중인 선생님이 많아서 새벽에도 바로 연결돼서 좋았어요.",
-              "첫 충전 시 50% 보너스까지 챙겨서 훨씬 여유롭게 정밀 상담받았어요."
-            ]
-          },
-          slide4: {
-            eyebrow: "후기가 증명하는 1:1 전화운세",
-            title: "오늘 내 고민도\n모운에서 속 시원하게 풀어보세요",
-            ctaButton: "프로필 링크에서 1:1 상담 확인하기 →"
-          },
-          caption: buildCaption(topic, tag, "review")
-        };
-      }
-
-      if (conceptId === "shinjeom_ox") {
-        return {
-          topic,
-          slide1: {
-            eyebrow: "신점 팩트폭격 주의보",
-            title: s1Title,
-            subtitle: `'${shortTopic}' 앞에서 반드시 해야 할 것과 절대 피해야 할 것`,
-            badge: "신점주의보"
-          },
-          slide2: {
-            title: `'${shortTopic}' O · X 행동 지침`,
-            items: [
-              { label: "O", headline: "내 기준부터 단단히 세우기", desc: "주변 말에 흔들리지 않고 내 흐름이 열리는 달에 맞춰 움직이세요." },
-              { label: "O", headline: "작은 귀인의 신호 잡기", desc: "예상치 못한 연락이나 제안 속에 돌파구가 숨어 있습니다." },
-              { label: "X", headline: "감정적인 충동 결정 금물", desc: "조급함에 내린 선택은 손실과 후회로 돌아오기 쉬운 시기입니다." },
-              { label: "X", headline: "에너지 뺏는 인연 붙잡기", desc: "이미 끝난 흐름에 미련을 두면 새로 들어올 복까지 막힙니다." }
-            ]
-          },
-          slide3: {
-            title: "신점 선생님이 짚은 핵심 TOP 3",
-            quote: `'${shortTopic}', 알고 피하면 액운도 복으로 바뀝니다.`,
-            points: [
-              "이번 달 말~다음 달 초, 중요한 선택은 반드시 한 번 더 확인하세요.",
-              "불필요한 구설과 금전 지출만 막아도 운의 상승 폭이 커집니다.",
-              "내 생년월일시 기준 정확한 시기는 1:1 신점·사주 상담으로 확인하세요."
-            ]
-          },
-          slide4: {
-            eyebrow: "영점 · 신점 · 사주 1:1 정밀 상담",
-            title: `'${shortTopic}',\n내 운의 막힌 곳 뚫어보기`,
-            ctaButton: "프로필 링크에서 1:1 상담 확인하기 →"
-          },
-          caption: buildCaption(topic, tag, "shinjeom")
-        };
-      }
-
-      if (conceptId === "checklist") {
-        return {
-          topic,
-          slide1: {
-            eyebrow: "1분 운세 자가진단",
-            title: s1Title,
-            subtitle: `'${shortTopic}' — 나는 몇 개나 해당될까? 지금 바로 체크해 보세요.`,
-            badge: "자가진단"
-          },
-          slide2: {
-            title: "나는 몇 개 해당될까? (5항목)",
-            items: [
-              { label: "✓", headline: "최근 비슷한 고민이 반복되고 있다", desc: "혼자 결론을 내려 해도 자꾸 제자리걸음인 느낌" },
-              { label: "✓", headline: "움직여야 할 타이밍인지 헷갈린다", desc: "지금 선택이 맞을지 확신이 서지 않는 상태" },
-              { label: "✓", headline: "주변 사람 말에 마음이 흔들린다", desc: "내 기준보다 남의 시선을 더 신경 쓰게 됨" },
-              { label: "✓", headline: "다가올 2027년 흐름이 궁금하다", desc: "재물·연애·이직 중 어디에 집중할지 알고 싶음" },
-              { label: "✓", headline: "속 시원한 현실 조언이 필요하다", desc: "뻔한 위로보다 정확한 시기와 방향을 듣고 싶음" }
-            ]
-          },
-          slide3: {
-            title: "체크 개수별 맞춤 운세 처방전",
-            quote: `'${shortTopic}', 내 상태를 정확히 알면 해답이 보입니다.`,
-            points: [
-              "현재 흐름이 안정적입니다. 지금의 페이스를 유지하며 기회를 지켜보세요.",
-              "운의 변곡점에 서 있습니다. 중요한 결정 전 나만의 시기를 점검해 보세요.",
-              "혼자 앓지 말고 전문가의 1:1 정밀 풀이로 막힌 흐름을 빠르게 풀어보세요."
-            ]
-          },
-          slide4: {
-            eyebrow: "모운 1:1 맞춤 운세 처방",
-            title: "내 체크 결과에 딱 맞는\n1:1 정밀 상담 받아보기",
-            ctaButton: "프로필 링크에서 1:1 상담 확인하기 →"
-          },
-          caption: buildCaption(topic, tag, "checklist")
-        };
-      }
+      const shortTopic = topic.length > 18 ? topic.slice(0, 18) : topic;
 
       if (conceptId === "halmakase") {
         return {
           topic,
           slide1: {
             eyebrow: "⚠️ 뼈 맞음 주의 · 팩폭 경보",
-            title: s1Title,
-            subtitle: `"쓸데없는 고민 좀 그만하고, 할매가 딱 짚어주는 팩트나 들어라!"`,
+            title: `${shortTopic}\n아직도 혼자 고민하냐?`,
+            subtitle: "달콤한 위로 말고 진짜 내 운 막는 원인부터 까보자",
             badge: "👵 팩폭 도사"
           },
           slide2: {
-            title: `'${shortTopic}' 팩폭 Q&A`,
+            title: `${shortTopic} 팩폭 Q&A`,
             items: [
-              { label: "Q. 지금 가만히 기다리면 풀릴까요?", headline: "기다리다 2027년 다 간다, 이놈아!", desc: "가만히 앉아서 감 떨어지길 바라지 말고, 흐름 들어올 때 확 움직여라." },
-              { label: "Q. 주변 사람들이 자꾸 말리는데요...", headline: "네 인생 대신 살아줄 사람 하나 없다!", desc: "남 눈치 보다가 내 복 다 걷어차는 팔자 되지 말고 네 기준부터 세워라." },
-              { label: "Q. 진짜 저한테도 대운이 올까요?", headline: "이미 문 앞까지 왔는데 네가 문을 안 열어!", desc: "작은 습관 하나, 사람 하나만 정리해도 꽉 막힌 운이 확 트일 시기다." }
+              { label: "Q1. 지금 기다리면 바뀔까요?", headline: "가만히 있으면 아무 일도 안 생겨", desc: "운이 들어와도 타이밍을 놓치면 남 좋은 일만 시킨다. 움직일 달을 정확히 잡아야지." },
+              { label: "Q2. 왜 자꾸 같은 패턴이 반복될까?", headline: "네 사주 약점을 그대로 방치해서 그래", desc: "사람 문제든 돈 문제든 막히는 지점은 똑같다. 이번엔 습관부터 확 끊어내라." },
+              { label: "Q3. 올해 반전 기회는 있나요?", headline: "딱 한 번 큰 문이 열린다", desc: "주변 말에 흔들리지 말고 내 기준 세우는 순간부터 흐름이 완전히 뒤집힌다." }
             ]
           },
           slide3: {
-            title: "딱 한 마디 부적 처방",
-            quote: `“${shortTopic},\n쫄지 말고 네 길 가라. 복은 용기 낸 놈 차지다!”`,
+            title: "도사의 딱 한 마디 처방",
+            quote: "쓸데없는 미련부터 비워야\n진짜 복과 귀인이 들어온다!",
             points: [
-              "새벽에 쓸데없이 폰 붙잡고 과거 후회하지 마라",
-              "안 될 인연·안 될 일에 아까운 기운 낭비하지 마라",
-              "결정적 타이밍에 혼자 끙끙 앓다가 기회 놓치지 마라"
+              "확신 없는 선택에 감정과 시간 낭비하지 마라",
+              "이미 끝난 흐름 붙잡고 뒤돌아보지 마라",
+              "운이 트이는 시기를 모른 채 성급하게 결정하지 마라"
             ]
           },
           slide4: {
-            eyebrow: "속 뚫리는 1:1 팩폭 사주·신점",
+            eyebrow: "모운 1:1 정밀 신점 · 사주",
             title: "더 혼나기 전에\n진짜 내 사주 까봐라!",
             ctaButton: "프로필 링크에서 1:1 팩폭 상담받기 →"
           },
-          caption: buildCaption(topic, "팩폭사주", "halmakase")
+          caption: buildCaption(topic, "팩폭운세", conceptId)
         };
       }
 
@@ -694,35 +483,175 @@
           topic,
           slide1: {
             eyebrow: "#사주유형테스트  #친구태그",
-            title: s1Title,
-            subtitle: "나는 어떤 사주 캐릭터일까? 저장하고 친구랑 비교하기 👇",
+            title: `${shortTopic}\n나는 어떤 유형일까?`,
+            subtitle: "저장해 두고 친구랑 찰떡궁합까지 비교해 봐!",
             badge: "2027 사주 도감"
           },
           slide2: {
-            title: `'${shortTopic}' 유형 도감`,
+            title: "4가지 핵심 유형 도감",
             items: [
-              { label: "TYPE A", headline: "👑 황금손 재벌형", desc: "희귀도 ★★★ · 손대는 것마다 돈이 붙는 타고난 재물운!" },
-              { label: "TYPE B", headline: "💘 마성의 자석형", desc: "희귀도 ★★☆ · 가만히 있어도 주변에 귀인과 인연이 몰림" },
-              { label: "TYPE C", headline: "🦊 눈치 백단 전략형", desc: "희귀도 ★★★ · 위기를 기회로 바꾸는 반전 타이밍의 고수" },
-              { label: "TYPE D", headline: "🐱 자유로운 영혼형", desc: "희귀도 ★★☆ · 틀을 깨고 나만의 길을 갈 때 대운 폭발!" }
+              { label: "TYPE A", headline: "직진 본능 대운형", desc: "한 번 꽂히면 끝까지 밀어붙여 큰 성과를 내는 추진력 만렙 타입" },
+              { label: "TYPE B", headline: "촉이 미친 직감형", desc: "사람 마음과 타이밍을 기가 막히게 읽어내는 숨은 고수 타입" },
+              { label: "TYPE C", headline: "조용한 실속 재물형", desc: "티 안 내고 알짜배기 기회만 쏙쏙 챙기는 안정 지향 타입" },
+              { label: "TYPE D", headline: "귀인 복 터진 인맥형", desc: "결정적 순간마다 도와주는 사람이 나타나는 사랑둥이 타입" }
             ]
           },
           slide3: {
-            title: "2027 사주 스탯(능력치) 분석",
-            quote: "찰떡궁합: 추진력 만렙 호랑이·말띠  |  환장궁합: 우유부단 회피형",
+            title: "2027 사주 스탯 분석",
+            quote: "찰떡궁합: 추진력 강한 TYPE A\n환장궁합: 우유부단한 결정장애 타입",
+            points: ["재물운|94", "연애운|85", "귀인운|90", "이직운|78"]
+          },
+          slide4: {
+            eyebrow: "모운 1:1 사주 · 타로 도감",
+            title: "내 진짜 사주 도감\n지금 바로 열어보기",
+            ctaButton: "프로필 링크에서 내 사주 도감 열기 →"
+          },
+          caption: buildCaption(topic, "사주유형테스트", conceptId)
+        };
+      }
+
+      if (conceptId === "tarot") {
+        return {
+          topic,
+          slide1: {
+            eyebrow: "PICK A CARD · 1~4번 선택",
+            title: `${shortTopic}\n당신의 카드는?`,
+            subtitle: "깊게 숨을 쉬고 가장 먼저 끌리는 번호를 골라보세요",
+            badge: "TAROT READING"
+          },
+          slide2: {
+            title: "선택한 번호별 핵심 리딩",
+            items: [
+              { label: "1번", headline: "곧 반가운 소식이 찾아와요", desc: "멈춰 있던 흐름이 서서히 풀리며 예상치 못한 연락이나 제안이 들어옵니다." },
+              { label: "2번", headline: "먼저 한 걸음 다가가도 좋아요", desc: "상대도 망설이고 있을 뿐 마음은 열려 있어요. 가벼운 안부가 전환점이 됩니다." },
+              { label: "3번", headline: "잠시 숨 고르기가 필요한 때", desc: "조급하게 결론 내리기보다 일주일만 여유를 가지면 훨씬 유리한 패가 들어와요." },
+              { label: "4번", headline: "새로운 챕터가 열리는 신호", desc: "과거의 고민이 정리되고 나에게 진짜 맞는 인연과 기회가 선명해집니다." }
+            ]
+          },
+          slide3: {
+            title: "이 카드를 뽑았다면?",
+            quote: "흐름은 이미 바뀌고 있어요.\n지금 필요한 건 '타이밍'의 확신입니다.",
             points: [
-              "재물운|94",
-              "연애운|82",
-              "귀인운|88",
-              "이직운|76"
+              "감정이 흔들리는 밤에는 성급한 연락이나 결정을 하루만 미루기",
+              "상대의 말보다 반복되는 행동 패턴을 차분히 관찰하기",
+              "내가 진짜 원하는 결과를 한 문장으로 정리해 두기"
             ]
           },
           slide4: {
-            eyebrow: "MOUN SAJU ENCYCLOPEDIA",
-            title: "내 진짜 사주 도감 열기\n1:1 정밀 풀이 확인!",
-            ctaButton: "프로필 링크에서 내 사주 도감 열기 →"
+            eyebrow: "모운 1:1 정밀 전화 타로",
+            title: "내 상황에 딱 맞는\n속마음 타로 확인하기",
+            ctaButton: "프로필 링크에서 1:1 타로 상담받기 →"
           },
-          caption: buildCaption(topic, "사주유형테스트", "palzza_test")
+          caption: buildCaption(topic, "타로리딩", conceptId)
+        };
+      }
+
+      if (conceptId === "kakao_review") {
+        return {
+          topic,
+          slide1: {
+            eyebrow: "실제 내담자 찐후기",
+            title: `"${shortTopic}"\n상담받고 소름 돋은 썰`,
+            subtitle: "반신반의하며 걸었던 새벽 전화 한 통이 흐름을 바꿨어요",
+            badge: "REAL REVIEW"
+          },
+          slide2: {
+            title: "실제 상담 대화 요약",
+            items: [
+              { label: "내담자", headline: "선생님, 진짜 이대로 끝일까요?", desc: "며칠째 잠도 못 자고 너무 답답해서 새벽에 바로 전화드렸어요." },
+              { label: "모운 상담사", headline: "끝이 아니라 잠시 멈춘 흐름이에요", desc: "상대방도 정리 못 하고 있어요. 다음 주 수요일 전후로 먼저 신호가 옵니다." },
+              { label: "내담자", headline: "헉 진짜 그날 연락이 왔어요!", desc: "말씀하신 시기랑 상황까지 똑같아서 통화 끝나고 한참 멍했어요." },
+              { label: "모운 상담사", headline: "이제부터는 주도권을 잡으세요", desc: "초반 대응만 잘하면 이전보다 훨씬 단단한 관계로 이어집니다." }
+            ]
+          },
+          slide3: {
+            title: "내담자가 꼽은 만족 포인트",
+            quote: "두루뭉술한 위로가 아니라\n시기와 행동까지 딱 짚어줘서 속이 뚫렸어요.",
+            points: [
+              "생년월일시와 현재 상황을 꼼꼼히 짚어주는 정밀 리딩",
+              "해야 할 행동과 피해야 할 타이밍을 명확하게 정리",
+              "24시간 언제든 답답할 때 바로 연결되는 1:1 비밀 상담"
+            ]
+          },
+          slide4: {
+            eyebrow: "모운 1:1 실시간 전화상담",
+            title: "답답한 고민, 오늘 밤\n명쾌하게 정리하세요",
+            ctaButton: "프로필 링크에서 10,000코인 받기 →"
+          },
+          caption: buildCaption(topic, "상담후기", conceptId)
+        };
+      }
+
+      if (conceptId === "shinjeom_ox") {
+        return {
+          topic,
+          slide1: {
+            eyebrow: "신점 팩트폭격",
+            title: `${shortTopic}\n지금 꼭 알아야 할 것`,
+            subtitle: "운이 트이는 사람과 막히는 사람의 결정적 차이",
+            badge: "신점주의보"
+          },
+          slide2: {
+            title: "지금 당장 구분할 O / X",
+            items: [
+              { label: "O", headline: "기회가 오면 빠르게 잡기", desc: "고민만 길어지면 들어온 복도 문 앞에서 돌아섭니다." },
+              { label: "O", headline: "가까운 귀인의 조언 듣기", desc: "나보다 경험 많은 사람의 한 마디가 큰 실수를 막아줍니다." },
+              { label: "X", headline: "감정적인 지출·계약 금지", desc: "조급한 마음으로 내린 결정은 반드시 후회를 부릅니다." },
+              { label: "X", headline: "기운 빠지는 인연 붙잡기", desc: "이미 식은 관계를 억지로 끌면 새 인연 자리가 막힙니다." }
+            ]
+          },
+          slide3: {
+            title: "운의 흐름을 바꾸는 TOP 3",
+            quote: "같은 위기라도 미리 알고 피하면\n오히려 인생 역전의 발판이 됩니다.",
+            points: [
+              "새벽·주말 등 기운이 흔들릴 때 충동적 선택 멈추기",
+              "돈과 인연이 새는 구멍부터 정확히 진단하고 막기",
+              "내 사주에 맞는 대운의 달에 에너지를 집중하기"
+            ]
+          },
+          slide4: {
+            eyebrow: "모운 1:1 정밀 신점 · 사주",
+            title: "내 운의 변곡점,\n전문가와 정확히 짚어보세요",
+            ctaButton: "프로필 링크에서 1:1 상담 확인하기 →"
+          },
+          caption: buildCaption(topic, "신점주의보", conceptId)
+        };
+      }
+
+      if (conceptId === "checklist") {
+        return {
+          topic,
+          slide1: {
+            eyebrow: "1분 자가진단",
+            title: `${shortTopic}\n체크리스트 5`,
+            subtitle: "나는 몇 개나 해당되는지 손가락 접으며 체크해 보세요",
+            badge: "CHECKLIST"
+          },
+          slide2: {
+            title: "나는 몇 개 해당될까?",
+            items: [
+              { label: "01", headline: "요즘 유독 결정 장애가 심해졌다", desc: "사소한 선택도 자꾸 망설여진다" },
+              { label: "02", headline: "비슷한 패턴의 고민이 반복된다", desc: "사람·일·돈 문제가 제자리걸음이다" },
+              { label: "03", headline: "내 타이밍이 맞는지 확신이 없다", desc: "움직여야 할지 기다릴지 헷갈린다" },
+              { label: "04", headline: "주변 조언을 들어도 속이 답답하다", desc: "내 상황에 딱 맞는 답을 못 찾았다" },
+              { label: "05", headline: "다가오는 흐름을 미리 알고 싶다", desc: "2027년 큰 기회를 놓치기 싫다" }
+            ]
+          },
+          slide3: {
+            title: "개수별 맞춤 운세 처방전",
+            quote: "3개 이상 해당된다면 지금이 바로\n흐름을 점검해야 할 변곡점입니다.",
+            points: [
+              "현재 흐름이 안정적입니다. 지금의 페이스를 유지하며 기회를 기다리세요.",
+              "작은 선택이 큰 차이를 만드는 시기! 방향 설정을 한 번 점검해 보세요.",
+              "혼자 끙끙 앓기보다 전문가의 객관적 시선으로 막힌 지점을 뚫을 때입니다."
+            ]
+          },
+          slide4: {
+            eyebrow: "모운 1:1 맞춤 운세 처방",
+            title: "내 생년월일시로 받는\n정확한 1:1 솔루션",
+            ctaButton: "프로필 링크에서 1:1 상담 확인하기 →"
+          },
+          caption: buildCaption(topic, "자가진단", conceptId)
         };
       }
 
@@ -730,85 +659,75 @@
         return {
           topic,
           slide1: {
-            eyebrow: "새벽 감성 운세 노트",
-            title: s1Title,
-            subtitle: "잠 못 이루는 오늘 밤, 당신의 마음을 가만히 비춰보는 시간",
-            badge: "Midnight Note"
+            eyebrow: "새벽 감성 노트",
+            title: `${shortTopic}\n잠 못 드는 밤의 기록`,
+            subtitle: "아무에게도 털어놓지 못한 마음, 오늘 밤은 조금 가벼워지길",
+            badge: "MIDNIGHT NOTE"
           },
           slide2: {
-            title: "오늘 밤 당신에게 전하는 3가지 메시지",
+            title: "오늘 밤 기억할 3가지",
             items: [
-              { label: "01", headline: "지금 흔들리는 건 당연한 과정이에요", desc: `'${shortTopic}' 앞에서 누구나 잠시 멈춰 서게 됩니다. 자책하지 마세요.` },
-              { label: "02", headline: "보이지 않는 곳에서 흐름이 바뀌고 있어요", desc: "당장 결과가 안 보여도, 당신에게 유리한 쪽으로 조용히 정리되는 중이에요." },
-              { label: "03", headline: "내일의 선택이 앞으로의 6개월을 바꿔요", desc: "불안함 대신 명확한 시기와 방향을 알면 마음이 훨씬 가벼워집니다." },
-              { label: "04", headline: "당신 편이 되어줄 이야기가 기다려요", desc: "새벽에도 열려있는 1:1 상담으로 무거운 마음을 털어놓아 보세요." }
+              { label: "01", headline: "지금의 멈춤은 실패가 아니에요", desc: "더 좋은 인연과 기회를 맞이하기 위해 잠시 숨을 고르는 시간입니다." },
+              { label: "02", headline: "불안은 확신이 없을 때 커져요", desc: "막연한 추측을 멈추고 내 흐름을 객관적으로 바라보면 마음이 차분해집니다." },
+              { label: "03", headline: "당신의 계절은 반드시 돌아와요", desc: "조금 늦어 보일 뿐, 준비된 사람에게는 가장 알맞은 타이밍에 문이 열립니다." }
             ]
           },
           slide3: {
-            title: "오늘 밤의 다이어리 한 줄",
-            quote: `"가장 어두운 새벽이 지나면\n반드시 당신의 계절이 찾아옵니다."`,
+            title: "새벽의 한 줄 위로",
+            quote: "혼자 밤새 고민하던 답이\n의외로 가까운 곳에 있을지도 몰라요.",
             points: [
-              "오늘 밤은 지나간 후회보다 다가올 기회에 마음을 열어두세요.",
-              "억지로 애쓰기보다 내 운이 자연스럽게 흐르는 방향을 확인해 보세요.",
-              "혼자 버티기 힘든 밤이라면 모운이 24시간 곁에서 함께할게요."
+              "오늘 밤은 자책 대신 '잘 버텨냈다'고 스스로에게 말해 주기",
+              "내 마음을 가장 먼저 돌볼 때 좋은 인연과 복도 따라옵니다",
+              "답답할 땐 혼자 안고 있지 말고 따뜻한 1:1 조언을 구해 보세요"
             ]
           },
           slide4: {
-            eyebrow: "24시간 실시간 1:1 고민상담",
-            title: "유독 마음이 무거운 오늘 밤,\n모운에서 편하게 털어놓으세요",
+            eyebrow: "모운 24시간 비밀보장 상담",
+            title: "잠 못 드는 새벽에도\n당신 편이 되어드릴게요",
             ctaButton: "프로필 링크에서 1:1 상담 확인하기 →"
           },
-          caption: buildCaption(topic, tag, "midnight")
+          caption: buildCaption(topic, "새벽감성", conceptId)
         };
       }
 
-      // Default: magazine (포스텔러 매거진 화보형)
+      // 기본: 매거진 화보형 (magazine)
       return {
         topic,
         slide1: {
-          eyebrow: tag,
-          title: s1Title,
-          subtitle: `지금 꼭 알아야 할 '${shortTopic}' 핵심 포인트 4가지를 정리했습니다.`,
+          eyebrow: "MOUN EDITORIAL · 2027",
+          title: `${shortTopic}\n핵심 흐름 총정리`,
+          subtitle: "미리 알고 준비하는 사람만 잡을 수 있는 결정적 타이밍",
           badge: "MOUN MAGAZINE"
         },
         slide2: {
-          title: `'${shortTopic}' 핵심 포인트 4`,
+          title: "지금 주목해야 할 4가지 포인트",
           items: [
-            { label: "01", headline: "흐름이 바뀌는 결정적 시기", desc: "무작정 버티기보다 나에게 유리한 달을 먼저 파악하는 게 핵심입니다." },
-            { label: "02", headline: "놓치면 아까운 귀인 시그널", desc: "예상치 못한 주변 인연이나 제안 속에 큰 돌파구가 숨어 있어요." },
-            { label: "03", headline: "피해야 할 손실·구설 주의", desc: "조급한 선택만 피해도 불필요한 에너지 소모를 완벽히 줄일 수 있어요." },
-            { label: "04", headline: "나만의 정확한 기준 세우기", desc: "같은 띠·상황이라도 생년월일시에 따라 최적의 해법은 달라집니다." }
+            { label: "01", headline: "상반기 흐름 전환", desc: "정체되어 있던 일과 관계에 새로운 바람이 불며 기회가 열립니다." },
+            { label: "02", headline: "재물·문서운 상승", desc: "꼼꼼히 준비한 계획이 실질적인 수익과 성과로 이어지는 시기입니다." },
+            { label: "03", headline: "귀인과의 연결", desc: "뜻밖의 인연이 중요한 정보와 해결책을 가져다줄 가능성이 높습니다." },
+            { label: "04", headline: "선택과 집중", desc: "에너지를 분산하기보다 핵심 목표 하나에 집중할수록 대운이 커집니다." }
           ]
         },
         slide3: {
-          title: "에디터의 한 줄 인사이트",
-          quote: `‘${shortTopic}’,\n미리 알고 준비하는 사람에게 기회가 옵니다.`,
+          title: "에디터의 핵심 인사이트",
+          quote: "운은 기다리는 사람이 아니라\n흐름을 읽고 움직이는 사람의 편입니다.",
           points: [
-            "중요한 결정을 앞두고 있다면 이번 달과 다음 달의 운 흐름을 비교해 보세요.",
-            "작은 습관 하나만 바꿔도 막혀있던 기운이 의외로 빠르게 풀립니다.",
-            "더 정밀한 내 사주·타로 풀이는 모운 1:1 상담에서 바로 확인해 보세요."
+            "중요한 계약·이직·고백은 내 길한 달에 맞춰 실행하기",
+            "주변 분위기에 휩쓸리지 말고 나만의 기준을 단단히 지키기",
+            "같은 띠·유형이라도 생년월일시에 따라 정확한 시기가 달라집니다"
           ]
         },
         slide4: {
-          eyebrow: "MOUN SPECIAL COUPON",
-          title: "지금 모운에서\n1:1 정밀 상담 시작하기",
+          eyebrow: "모운 1:1 정밀 사주 · 타로",
+          title: "내 진짜 2027 운세,\n1:1로 정확히 확인하세요",
           ctaButton: "프로필 링크에서 1:1 상담 확인하기 →"
         },
-        caption: buildCaption(topic, tag, "magazine")
+        caption: buildCaption(topic, "모운매거진", conceptId)
       };
     }
 
-    function pickDefaultTopic(cat) {
-      const list = DEFAULT_TOPICS[cat] || DEFAULT_TOPICS.random;
-      return list[Math.floor(Math.random() * list.length)];
-    }
-
-    function buildCaption(topic, tag, mode) {
-      return `${topic} ✨\n\n저장해 두고 필요할 때마다 꺼내 보세요! 친구나 연인과 함께 확인해도 좋아요 👇\n\n💡 큰 흐름보다 중요한 건 '나만의 정확한 타이밍'입니다.\n모두의 운세 모운(moun.co.kr)에서 검증된 타로·사주·신점 전문가와 1:1로 확인해 보세요.\n\n🎁 모운 신규 회원 혜택\n✔️ 신규 가입 즉시 10,000코인 무료 지급\n✔️ 첫 충전 시 최대 50% 추가 보너스\n\n👉 프로필 링크에서 지금 바로 1:1 상담 확인하기!\n\n#모두의운세 #모운 #2027신년운세 #정미년 #전화타로 #전화사주 #전화신점 #운세상담 #타로상담 #사주상담 #${tag.replace(/[^가-힣a-zA-Z0-9]/g, "")}`;
-    }
-
     // =========================================================================
-    // 8-4. 전역 상태
+    // 8-5. 전역 애플리케이션 상태 (state)
     // =========================================================================
     const state = {
       category: "random",
@@ -817,110 +736,83 @@
       logoLightCanvas: null,
       logoDarkCanvas: null,
       logoSource: "default",
-      data: buildSmartTopicData("2027 정미년 대운 터지는 띠 TOP 4", "saju", "magazine")
+      data: buildSmartTopicData("2027년 대운 터지는 띠 TOP 3", "random", "magazine")
     };
 
     // =========================================================================
-    // 8-5. 토스트 유틸 (alert/confirm 미사용)
-    // =========================================================================
-    let toastTimer = null;
-    function showToast(msg, type = "info") {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.className = "fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold shadow-2xl border max-w-[92vw] text-center";
-      if (type === "success") el.classList.add("bg-emerald-950/95", "text-emerald-200", "border-emerald-500/40");
-      else if (type === "warn") el.classList.add("bg-amber-950/95", "text-amber-200", "border-amber-500/40");
-      else el.classList.add("bg-zinc-900/95", "text-white", "border-white/15");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 3800);
-    }
-
-    // =========================================================================
-    // 8-6. 로고 자동 로드(./logo.png) + 업로드 + 흰배경 제거 + 다크모드 보정
+    // 8-6. 로고 자동 배경 제거 · 다크/라이트 보정 · ./logo.png 자동 로드
     // =========================================================================
     function updateLogoBadge() {
       const badge = document.getElementById("logoStatusBadge");
       const resetBtn = document.getElementById("btnResetLogo");
+      if (!badge || !resetBtn) return;
       if (state.logoSource === "upload") {
-        badge.textContent = "로고: 업로드됨";
-        badge.className = "hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold border border-emerald-500/30";
+        badge.textContent = "로고: 업로드 적용됨";
         resetBtn.classList.remove("hidden");
-      } else if (state.logoSource === "file") {
-        badge.textContent = "로고: logo.png 적용됨";
-        badge.className = "hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold border border-emerald-500/30";
-        resetBtn.classList.add("hidden");
+      } else if (state.logoSource === "auto") {
+        badge.textContent = "로고: ./logo.png 자동";
+        resetBtn.classList.remove("hidden");
       } else {
         badge.textContent = "로고: 기본 텍스트";
-        badge.className = "hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-zinc-900 text-zinc-400 text-[11px] font-semibold border border-white/10";
         resetBtn.classList.add("hidden");
       }
     }
 
-    function processLogoImage(img, sourceType) {
+    function processLogoImage(img, source) {
       try {
-        const w = img.naturalWidth || img.width;
-        const h = img.naturalHeight || img.height;
-        if (!w || !h) return;
+        const cw = img.naturalWidth || img.width;
+        const ch = img.naturalHeight || img.height;
+        if (!cw || !ch) return;
 
-        const raw = document.createElement("canvas");
-        raw.width = w; raw.height = h;
-        const rCtx = raw.getContext("2d");
-        rCtx.drawImage(img, 0, 0);
+        // 1) 밝은 배경용 (흰 배경 투명화, 검정+빨강 유지)
+        const lightC = document.createElement("canvas");
+        lightC.width = cw;
+        lightC.height = ch;
+        const lctx = lightC.getContext("2d");
+        lctx.drawImage(img, 0, 0);
+        const lData = lctx.getImageData(0, 0, cw, ch);
+        const ld = lData.data;
 
-        const src = rCtx.getImageData(0, 0, w, h);
-        const lightData = new ImageData(new Uint8ClampedArray(src.data), w, h);
-        const darkData = new ImageData(new Uint8ClampedArray(src.data), w, h);
+        // 2) 어두운 배경용 (흰 배경 투명화, 어두운 글씨만 흰색으로 반전, 빨강 유지)
+        const darkC = document.createElement("canvas");
+        darkC.width = cw;
+        darkC.height = ch;
+        const dctx = darkC.getContext("2d");
+        const dData = dctx.createImageData(cw, ch);
+        const dd = dData.data;
 
-        let minX = w, minY = h, maxX = 0, maxY = 0, found = false;
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            const i = (y * w + x) * 4;
-            const r = src.data[i], g = src.data[i + 1], b = src.data[i + 2], a = src.data[i + 3];
-            if (a < 15) continue;
-            if (r > 235 && g > 235 && b > 235) {
-              lightData.data[i + 3] = 0;
-              darkData.data[i + 3] = 0;
-              continue;
-            }
-            const isRed = (r > 140 && r - g > 40);
-            const isDarkNeutral = (r < 120 && g < 120 && b < 120 && (Math.max(r, g, b) - Math.min(r, g, b)) < 45);
-            if (!isRed && isDarkNeutral) {
-              darkData.data[i] = 255;
-              darkData.data[i + 1] = 255;
-              darkData.data[i + 2] = 255;
-            }
-            found = true;
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
+        for (let i = 0; i < ld.length; i += 4) {
+          const r = ld[i], g = ld[i + 1], b = ld[i + 2], a = ld[i + 3];
+          const isWhiteBg = r > 235 && g > 235 && b > 235;
+          if (a < 20 || isWhiteBg) {
+            ld[i + 3] = 0;
+            dd[i + 3] = 0;
+            continue;
+          }
+          // 밝은 배경용 유지
+          // 어두운 배경용: 빨간색 계열(R이 G,B보다 충분히 높음)은 유지, 무채색 어두운 픽셀은 흰색으로 변환
+          const isRed = (r - g > 45) && (r - b > 45);
+          if (isRed) {
+            dd[i] = r; dd[i + 1] = g; dd[i + 2] = b; dd[i + 3] = a;
+          } else {
+            dd[i] = 255; dd[i + 1] = 255; dd[i + 2] = 255; dd[i + 3] = a;
           }
         }
+        lctx.putImageData(lData, 0, 0);
+        dctx.putImageData(dData, 0, 0);
 
-        const crop = (imgData) => {
-          const tmp = document.createElement("canvas");
-          tmp.width = w; tmp.height = h;
-          tmp.getContext("2d").putImageData(imgData, 0, 0);
-          if (found && maxX > minX && maxY > minY) {
-            const cw = maxX - minX + 1, ch = maxY - minY + 1;
-            const out = document.createElement("canvas");
-            out.width = cw; out.height = ch;
-            out.getContext("2d").drawImage(tmp, minX, minY, cw, ch, 0, 0, cw, ch);
-            return out;
-          }
-          return tmp;
-        };
-
-        state.logoLightCanvas = crop(lightData);
-        state.logoDarkCanvas = crop(darkData);
-        state.logoSource = sourceType;
+        state.logoLightCanvas = lightC;
+        state.logoDarkCanvas = darkC;
+        state.logoSource = source;
         updateLogoBadge();
         renderAllCanvases();
       } catch (_) {
-        state.logoLightCanvas = null;
-        state.logoDarkCanvas = null;
-        state.logoSource = "default";
+        // CORS 제한 시 원본 이미지 그대로 사용
+        state.logoLightCanvas = img;
+        state.logoDarkCanvas = img;
+        state.logoSource = source;
         updateLogoBadge();
+        renderAllCanvases();
       }
     }
 
@@ -932,18 +824,19 @@
         img.src = saved;
         return;
       }
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => processLogoImage(img, "file");
-      img.onerror = () => {
+      // GitHub Pages 배포 시 같은 폴더의 ./logo.png 자동 탐색
+      const autoImg = new Image();
+      autoImg.crossOrigin = "anonymous";
+      autoImg.onload = () => processLogoImage(autoImg, "auto");
+      autoImg.onerror = () => {
         state.logoSource = "default";
         updateLogoBadge();
       };
-      img.src = "./logo.png";
+      autoImg.src = "./logo.png";
     }
 
     // =========================================================================
-    // 8-7. 캔버스 공통 그리기 유틸 (한글 줄바꿈 · 겹침 방지 · 로고/푸터)
+    // 8-7. 캔버스 공통 그리기 유틸 (자동 폰트 축소 · 겹침/잘림 원천 차단)
     // =========================================================================
     function roundRect(ctx, x, y, w, h, r) {
       const rad = Math.min(r, w / 2, h / 2);
@@ -956,13 +849,15 @@
       ctx.closePath();
     }
 
-    function wrapLines(ctx, text, maxWidth, maxLines = 4) {
+    // 한글 단어 줄바꿈 + 긴 단어 글자 단위 강제 줄바꿈 (가로 넘침 0%)
+    function measureWrappedLines(ctx, text, maxWidth) {
       if (!text) return [];
       const paragraphs = String(text).split("\n");
       const lines = [];
       for (const para of paragraphs) {
-        if (!para.trim()) continue;
-        const words = para.split(" ");
+        const trimmed = para.trim();
+        if (!trimmed) continue;
+        const words = trimmed.split(/\s+/);
         let cur = "";
         for (const word of words) {
           const test = cur ? cur + " " + word : word;
@@ -988,20 +883,76 @@
         }
         if (cur) lines.push(cur);
       }
-      if (lines.length > maxLines) {
-        const sliced = lines.slice(0, maxLines);
-        let last = sliced[maxLines - 1];
-        while (last.length > 1 && ctx.measureText(last + "…").width > maxWidth) last = last.slice(0, -1);
-        sliced[maxLines - 1] = last + "…";
-        return sliced;
-      }
       return lines;
     }
 
-    function drawWrapped(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
-      const lines = wrapLines(ctx, text, maxWidth, maxLines);
-      lines.forEach((line, i) => ctx.fillText(line, x, y + i * lineHeight));
-      return lines.length * lineHeight;
+    // 영역(maxWidth x maxHeight)에 맞춰 폰트 크기를 자동 축소하며 그리는 통합 텍스트 엔진
+    function drawFittedText(ctx, text, opts) {
+      const {
+        x,
+        y,
+        maxWidth,
+        maxHeight = 9999,
+        fontSize = 32,
+        minFontSize = 18,
+        fontWeight = 700,
+        fontFamily = FONT_KR,
+        lineHeightRatio = 1.32,
+        maxLines = 4,
+        align = "left",
+        baseline = "top",
+        color = "#FFFFFF"
+      } = opts;
+
+      if (!text) return { height: 0, fontSize, lines: [] };
+
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.textAlign = align;
+      ctx.textBaseline = baseline;
+
+      let size = fontSize;
+      let lines = [];
+      let lineHeight = Math.round(size * lineHeightRatio);
+
+      while (size >= minFontSize) {
+        ctx.font = `${fontWeight} ${size}px ${fontFamily}`;
+        lineHeight = Math.round(size * lineHeightRatio);
+        lines = measureWrappedLines(ctx, text, maxWidth);
+        const totalH = lines.length * lineHeight;
+        if (lines.length <= maxLines && totalH <= maxHeight) {
+          break;
+        }
+        size -= 2;
+      }
+
+      if (size < minFontSize) {
+        size = minFontSize;
+        ctx.font = `${fontWeight} ${size}px ${fontFamily}`;
+        lineHeight = Math.round(size * lineHeightRatio);
+        lines = measureWrappedLines(ctx, text, maxWidth);
+      }
+
+      const allowedLines = Math.max(1, Math.min(maxLines, Math.floor(maxHeight / lineHeight) || 1));
+      if (lines.length > allowedLines) {
+        lines = lines.slice(0, allowedLines);
+        let last = lines[allowedLines - 1];
+        while (last.length > 1 && ctx.measureText(last + "…").width > maxWidth) {
+          last = last.slice(0, -1);
+        }
+        lines[allowedLines - 1] = last + "…";
+      }
+
+      const startY = baseline === "middle"
+        ? y - ((lines.length - 1) * lineHeight) / 2
+        : y;
+
+      lines.forEach((line, i) => {
+        ctx.fillText(line, x, startY + i * lineHeight);
+      });
+
+      ctx.restore();
+      return { height: lines.length * lineHeight, fontSize: size, lines };
     }
 
     function drawBrandLogo(ctx, isDark, x, y, maxW, maxH) {
@@ -1033,20 +984,20 @@
       ctx.strokeStyle = border;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(72, H - 96);
-      ctx.lineTo(W - 72, H - 96);
+      ctx.moveTo(72, H - 95);
+      ctx.lineTo(W - 72, H - 95);
       ctx.stroke();
 
       ctx.font = `600 22px ${FONT_KR}`;
       ctx.fillStyle = isDark ? "#94A3B8" : "#71717A";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      ctx.fillText("모두의 운세 모운  |  moun.co.kr", 72, H - 60);
+      ctx.fillText("모두의 운세 모운  |  moun.co.kr", 72, H - 58);
 
       for (let i = 1; i <= 4; i++) {
         const dx = W - 72 - (4 - i) * 26;
         ctx.beginPath();
-        ctx.arc(dx, H - 60, i === slideNum ? 6 : 4, 0, Math.PI * 2);
+        ctx.arc(dx, H - 58, i === slideNum ? 6 : 4, 0, Math.PI * 2);
         ctx.fillStyle = i === slideNum ? accent : border;
         ctx.fill();
       }
@@ -1091,7 +1042,6 @@
     function drawMagazineBg(ctx, slideNum) {
       ctx.fillStyle = "#FAF6F0";
       ctx.fillRect(0, 0, W, H);
-      // 은은한 모눈종이 에디토리얼 그리드
       ctx.save();
       ctx.strokeStyle = "rgba(180, 165, 148, 0.16)";
       ctx.lineWidth = 1;
@@ -1118,24 +1068,23 @@
 
       c1.save();
       c1.fillStyle = "#E85D4A";
-      c1.fillRect(72, 165, 56, 6);
-      c1.font = `800 26px ${FONT_KR}`;
-      c1.textAlign = "left";
-      c1.textBaseline = "top";
-      c1.fillText(d.slide1.eyebrow || "MOUN EDITORIAL", 72, 188);
+      c1.fillRect(72, 178, 56, 6);
+      drawFittedText(c1, d.slide1.eyebrow || "MOUN EDITORIAL", {
+        x: 72, y: 198, maxWidth: 936, maxHeight: 40, fontSize: 26, minFontSize: 20, fontWeight: 800, maxLines: 1, color: "#E85D4A"
+      });
 
-      c1.font = `900 80px ${FONT_KR}`;
-      c1.fillStyle = "#1E1B18";
-      const th = drawWrapped(c1, d.slide1.title, 72, 240, 930, 100, 3);
+      const t1 = drawFittedText(c1, d.slide1.title, {
+        x: 72, y: 248, maxWidth: 936, maxHeight: 280, fontSize: 78, minFontSize: 46, fontWeight: 900, lineHeightRatio: 1.24, maxLines: 3, color: "#1E1B18"
+      });
 
-      c1.font = `500 30px ${FONT_KR}`;
-      c1.fillStyle = "#6E665F";
-      drawWrapped(c1, d.slide1.subtitle, 72, 262 + th, 880, 44, 2);
+      drawFittedText(c1, d.slide1.subtitle, {
+        x: 72, y: Math.min(266 + t1.height, 550), maxWidth: 900, maxHeight: 110, fontSize: 30, minFontSize: 22, fontWeight: 500, lineHeightRatio: 1.4, maxLines: 2, color: "#6E665F"
+      });
 
-      // 하단 아치 일러스트 프레임
-      const archY = 740, archW = 936, archH = 470;
+      // 하단 아치 일러스트 프레임 (y=720..1215)
+      const archY = 720, archW = 936, archH = 495;
       c1.beginPath();
-      c1.arc(W / 2, archY + 220, archW / 2, Math.PI, 0);
+      c1.arc(W / 2, archY + 230, archW / 2, Math.PI, 0);
       c1.lineTo(72 + archW, archY + archH);
       c1.lineTo(72, archY + archH);
       c1.closePath();
@@ -1145,19 +1094,17 @@
       c1.strokeStyle = "#D6C7B5";
       c1.stroke();
 
-      drawStar4(c1, W / 2, archY + 175, 42, "#E85D4A", 0.9);
-      drawStar4(c1, W / 2 - 140, archY + 230, 16, "#1E1B18", 0.35);
-      drawStar4(c1, W / 2 + 140, archY + 230, 16, "#1E1B18", 0.35);
+      drawStar4(c1, W / 2, archY + 185, 42, "#E85D4A", 0.9);
+      drawStar4(c1, W / 2 - 140, archY + 240, 16, "#1E1B18", 0.35);
+      drawStar4(c1, W / 2 + 140, archY + 240, 16, "#1E1B18", 0.35);
 
-      c1.font = `800 32px ${FONT_KR}`;
-      c1.fillStyle = "#1E1B18";
-      c1.textAlign = "center";
-      c1.textBaseline = "middle";
-      c1.fillText(d.slide1.badge || "MOUN MAGAZINE", W / 2, archY + 295);
+      drawFittedText(c1, d.slide1.badge || "MOUN MAGAZINE", {
+        x: W / 2, y: archY + 310, maxWidth: 760, maxHeight: 50, fontSize: 32, minFontSize: 22, fontWeight: 800, maxLines: 1, align: "center", baseline: "middle", color: "#1E1B18"
+      });
 
-      c1.font = `700 24px ${FONT_KR}`;
-      c1.fillStyle = "#E85D4A";
-      c1.fillText("SWIPE TO READ  →", W / 2, archY + 370);
+      drawFittedText(c1, "SWIPE TO READ  →", {
+        x: W / 2, y: archY + 390, maxWidth: 600, maxHeight: 40, fontSize: 24, minFontSize: 20, fontWeight: 700, maxLines: 1, align: "center", baseline: "middle", color: "#E85D4A"
+      });
       c1.restore();
 
       // Slide 2: 2x2 구조화 매거진 그리드
@@ -1166,35 +1113,32 @@
       drawMagazineBg(c2, 2);
 
       c2.save();
-      c2.font = `900 50px ${FONT_KR}`;
-      c2.fillStyle = "#1E1B18";
-      c2.textAlign = "left";
-      c2.textBaseline = "top";
-      const h2 = drawWrapped(c2, d.slide2.title, 72, 160, 930, 64, 2);
-      const startY = Math.max(160 + h2 + 34, 280);
-      const gap = 24, cw = (W - 144 - gap) / 2, ch = Math.min(430, (H - 130 - startY - gap) / 2);
+      drawFittedText(c2, d.slide2.title, {
+        x: 72, y: 180, maxWidth: 936, maxHeight: 112, fontSize: 48, minFontSize: 32, fontWeight: 900, lineHeightRatio: 1.25, maxLines: 2, color: "#1E1B18"
+      });
 
+      const startY = 315, gap = 24, cw = (W - 144 - gap) / 2, ch = 435;
       (d.slide2.items || []).slice(0, 4).forEach((it, i) => {
         const col = i % 2, row = Math.floor(i / 2);
         const x = 72 + col * (cw + gap), y = startY + row * (ch + gap);
-        roundRect(c2, x, y, cw, ch, 20);
+        roundRect(c2, x, y, cw, ch, 22);
         c2.fillStyle = "#FFFFFF";
         c2.fill();
         c2.lineWidth = 2;
         c2.strokeStyle = "#E3D9CD";
         c2.stroke();
 
-        c2.font = `900 36px ${FONT_KR}`;
-        c2.fillStyle = "#E85D4A";
-        c2.fillText(it.label || `0${i + 1}`, x + 30, y + 28);
+        drawFittedText(c2, it.label || `0${i + 1}`, {
+          x: x + 30, y: y + 28, maxWidth: cw - 60, maxHeight: 46, fontSize: 34, minFontSize: 22, fontWeight: 900, maxLines: 1, color: "#E85D4A"
+        });
 
-        c2.font = `800 31px ${FONT_KR}`;
-        c2.fillStyle = "#1E1B18";
-        const hh = drawWrapped(c2, it.headline, x + 30, y + 86, cw - 60, 42, 2);
+        const hh = drawFittedText(c2, it.headline, {
+          x: x + 30, y: y + 86, maxWidth: cw - 60, maxHeight: 96, fontSize: 30, minFontSize: 22, fontWeight: 800, lineHeightRatio: 1.3, maxLines: 2, color: "#1E1B18"
+        });
 
-        c2.font = `500 24px ${FONT_KR}`;
-        c2.fillStyle = "#6E665F";
-        drawWrapped(c2, it.desc, x + 30, y + 100 + hh, cw - 60, 35, 4);
+        drawFittedText(c2, it.desc, {
+          x: x + 30, y: y + 100 + hh.height, maxWidth: cw - 60, maxHeight: ch - (124 + hh.height), fontSize: 24, minFontSize: 19, fontWeight: 500, lineHeightRatio: 1.42, maxLines: 4, color: "#6E665F"
+        });
       });
       c2.restore();
 
@@ -1204,18 +1148,17 @@
       drawMagazineBg(c3, 3);
 
       c3.save();
-      c3.font = `900 180px Georgia, serif`;
+      c3.font = `900 160px Georgia, serif`;
       c3.fillStyle = "rgba(232, 93, 74, 0.22)";
       c3.textAlign = "left";
       c3.textBaseline = "top";
-      c3.fillText("“", 68, 135);
+      c3.fillText("“", 68, 145);
 
-      c3.font = `900 48px ${FONT_KR}`;
-      c3.fillStyle = "#1E1B18";
-      const qh = drawWrapped(c3, d.slide3.quote, 88, 250, 900, 68, 3);
+      drawFittedText(c3, d.slide3.quote, {
+        x: 88, y: 245, maxWidth: 904, maxHeight: 220, fontSize: 46, minFontSize: 30, fontWeight: 900, lineHeightRatio: 1.35, maxLines: 3, color: "#1E1B18"
+      });
 
-      const noteY = Math.max(250 + qh + 56, 510);
-      const noteH = (H - 135) - noteY;
+      const noteY = 495, noteH = 720;
       roundRect(c3, 72, noteY, W - 144, noteH, 24);
       c3.fillStyle = "#FFFFFF";
       c3.fill();
@@ -1223,19 +1166,18 @@
       c3.strokeStyle = "#E3D9CD";
       c3.stroke();
 
-      c3.font = `800 24px ${FONT_KR}`;
-      c3.fillStyle = "#E85D4A";
-      c3.fillText(`EDITOR'S NOTE · ${d.slide3.title}`, 110, noteY + 38);
+      drawFittedText(c3, `EDITOR'S NOTE · ${d.slide3.title}`, {
+        x: 110, y: noteY + 38, maxWidth: W - 220, maxHeight: 42, fontSize: 24, minFontSize: 19, fontWeight: 800, maxLines: 1, color: "#E85D4A"
+      });
 
-      let py = noteY + 95;
       (d.slide3.points || []).slice(0, 3).forEach((pt, idx) => {
-        c3.font = `800 26px ${FONT_KR}`;
-        c3.fillStyle = "#E85D4A";
-        c3.fillText(`0${idx + 1}.`, 110, py);
-        c3.font = `600 27px ${FONT_KR}`;
-        c3.fillStyle = "#1E1B18";
-        const ph = drawWrapped(c3, pt, 168, py, W - 270, 40, 2);
-        py += Math.max(ph + 34, 110);
+        const py = noteY + 115 + idx * 195;
+        drawFittedText(c3, `0${idx + 1}.`, {
+          x: 110, y: py, maxWidth: 54, maxHeight: 40, fontSize: 26, minFontSize: 22, fontWeight: 800, maxLines: 1, color: "#E85D4A"
+        });
+        drawFittedText(c3, pt, {
+          x: 168, y: py, maxWidth: W - 278, maxHeight: 160, fontSize: 27, minFontSize: 20, fontWeight: 600, lineHeightRatio: 1.45, maxLines: 3, color: "#1E1B18"
+        });
       });
       c3.restore();
 
@@ -1245,7 +1187,7 @@
       drawMagazineBg(c4, 4);
 
       c4.save();
-      const tx = 86, ty = 185, tw = W - 172, th4 = 980;
+      const tx = 80, ty = 185, tw = W - 160, th4 = 1025;
       roundRect(c4, tx, ty, tw, th4, 32);
       c4.fillStyle = "#FFFFFF";
       c4.fill();
@@ -1253,25 +1195,20 @@
       c4.strokeStyle = "#1E1B18";
       c4.stroke();
 
-      // 상단 컬러 헤더
-      roundRect(c4, tx, ty, tw, 120, 30);
+      roundRect(c4, tx, ty, tw, 115, 30);
       c4.fillStyle = "#1E1B18";
       c4.fill();
-      c4.fillRect(tx, ty + 90, tw, 30);
+      c4.fillRect(tx, ty + 85, tw, 30);
 
-      c4.font = `800 28px ${FONT_KR}`;
-      c4.fillStyle = "#FAF6F0";
-      c4.textAlign = "center";
-      c4.textBaseline = "middle";
-      c4.fillText(sanitizeCtaEyebrow(d.slide4.eyebrow), W / 2, ty + 62);
+      drawFittedText(c4, sanitizeCtaEyebrow(d.slide4.eyebrow), {
+        x: W / 2, y: ty + 58, maxWidth: tw - 80, maxHeight: 46, fontSize: 28, minFontSize: 20, fontWeight: 800, maxLines: 1, align: "center", baseline: "middle", color: "#FAF6F0"
+      });
 
-      c4.font = `900 54px ${FONT_KR}`;
-      c4.fillStyle = "#1E1B18";
-      c4.textBaseline = "top";
-      drawWrapped(c4, d.slide4.title, W / 2, ty + 168, tw - 90, 72, 2);
+      drawFittedText(c4, d.slide4.title, {
+        x: W / 2, y: ty + 155, maxWidth: tw - 100, maxHeight: 185, fontSize: 52, minFontSize: 34, fontWeight: 900, lineHeightRatio: 1.3, maxLines: 2, align: "center", color: "#1E1B18"
+      });
 
-      // 절취선 + 양쪽 반원 펀칭
-      const cutY = ty + 370;
+      const cutY = ty + 375;
       c4.setLineDash([12, 10]);
       c4.strokeStyle = "#D6C7B5";
       c4.lineWidth = 3;
@@ -1285,33 +1222,27 @@
       c4.beginPath(); c4.arc(tx, cutY, 26, 0, Math.PI * 2); c4.fill();
       c4.beginPath(); c4.arc(tx + tw, cutY, 26, 0, Math.PI * 2); c4.fill();
 
-      // 혜택 3줄
       const bens = [
         "🎁  신규 가입 즉시 10,000코인 무료 지급",
         "🔥  첫 결제(3만 원 이상) 시 50% 추가 보너스",
         "📞  타로 · 사주 · 신점 24시간 1:1 상담"
       ];
-      c4.textAlign = "left";
       bens.forEach((b, i) => {
-        const by = cutY + 70 + i * 110;
-        roundRect(c4, tx + 52, by, tw - 104, 84, 18);
+        const by = cutY + 65 + i * 114;
+        roundRect(c4, tx + 52, by, tw - 104, 88, 18);
         c4.fillStyle = "#FAF6F0";
         c4.fill();
-        c4.font = `800 27px ${FONT_KR}`;
-        c4.fillStyle = "#1E1B18";
-        c4.textBaseline = "middle";
-        c4.fillText(b, tx + 82, by + 43, tw - 160);
+        drawFittedText(c4, b, {
+          x: tx + 82, y: by + 44, maxWidth: tw - 164, maxHeight: 44, fontSize: 27, minFontSize: 20, fontWeight: 800, maxLines: 1, baseline: "middle", color: "#1E1B18"
+        });
       });
 
-      // 하단 CTA 버튼
-      roundRect(c4, tx + 52, ty + th4 - 148, tw - 104, 96, 48);
+      roundRect(c4, tx + 52, ty + th4 - 142, tw - 104, 96, 48);
       c4.fillStyle = "#E85D4A";
       c4.fill();
-      c4.font = `900 31px ${FONT_KR}`;
-      c4.fillStyle = "#FFFFFF";
-      c4.textAlign = "center";
-      c4.textBaseline = "middle";
-      c4.fillText(d.slide4.ctaButton || "프로필 링크에서 1:1 상담 확인하기 →", W / 2, ty + th4 - 99, tw - 140);
+      drawFittedText(c4, d.slide4.ctaButton || "프로필 링크에서 1:1 상담 확인하기 →", {
+        x: W / 2, y: ty + th4 - 94, maxWidth: tw - 150, maxHeight: 50, fontSize: 30, minFontSize: 22, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#FFFFFF"
+      });
       c4.restore();
     }
 
@@ -1325,7 +1256,6 @@
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
 
-      // 별자리 라인
       ctx.save();
       ctx.strokeStyle = "rgba(230, 194, 122, 0.18)";
       ctx.lineWidth = 1.5;
@@ -1360,30 +1290,28 @@
       drawTarotBg(c1, 1);
 
       c1.save();
-      c1.font = `700 25px ${FONT_KR}`;
-      c1.fillStyle = "#E6C27A";
-      c1.textAlign = "center";
-      c1.textBaseline = "top";
-      c1.fillText(`✦  ${d.slide1.eyebrow || "PICK A CARD"}  ✦`, W / 2, 180);
+      drawFittedText(c1, `✦  ${d.slide1.eyebrow || "PICK A CARD"}  ✦`, {
+        x: W / 2, y: 180, maxWidth: 880, maxHeight: 40, fontSize: 25, minFontSize: 20, fontWeight: 700, maxLines: 1, align: "center", color: "#E6C27A"
+      });
 
-      c1.font = `900 76px ${FONT_KR}`;
-      c1.fillStyle = "#FFFFFF";
-      const th = drawWrapped(c1, d.slide1.title, W / 2, 232, 900, 96, 3);
+      const t1 = drawFittedText(c1, d.slide1.title, {
+        x: W / 2, y: 230, maxWidth: 900, maxHeight: 240, fontSize: 74, minFontSize: 44, fontWeight: 900, lineHeightRatio: 1.24, maxLines: 3, align: "center", color: "#FFFFFF"
+      });
 
-      c1.font = `500 29px ${FONT_KR}`;
-      c1.fillStyle = "#C4BCE0";
-      drawWrapped(c1, d.slide1.subtitle, W / 2, 256 + th, 820, 42, 2);
+      drawFittedText(c1, d.slide1.subtitle, {
+        x: W / 2, y: Math.min(250 + t1.height, 490), maxWidth: 840, maxHeight: 100, fontSize: 28, minFontSize: 21, fontWeight: 500, lineHeightRatio: 1.4, maxLines: 2, align: "center", color: "#C4BCE0"
+      });
 
-      // 부채꼴 타로 카드 4장
+      // 부채꼴 타로 카드 4장 (y=680..1080)
       const angles = [-0.24, -0.08, 0.08, 0.24];
       const offsetsX = [-250, -85, 85, 250];
       const offsetsY = [46, 0, 0, 46];
-      const baseCy = 885;
+      const baseCy = 870;
       ["I", "II", "III", "IV"].forEach((rom, i) => {
         c1.save();
         c1.translate(W / 2 + offsetsX[i], baseCy + offsetsY[i]);
         c1.rotate(angles[i]);
-        const cw = 200, ch = 310;
+        const cw = 200, ch = 305;
         roundRect(c1, -cw / 2, -ch / 2, cw, ch, 20);
         c1.fillStyle = "#1E163D";
         c1.fill();
@@ -1411,10 +1339,9 @@
         c1.restore();
       });
 
-      c1.font = `700 26px ${FONT_KR}`;
-      c1.fillStyle = "#E6C27A";
-      c1.textAlign = "center";
-      c1.fillText("마음속 번호를 고르고 옆으로 넘겨보세요 →", W / 2, 1175);
+      drawFittedText(c1, "마음속 번호를 고르고 옆으로 넘겨보세요 →", {
+        x: W / 2, y: 1175, maxWidth: 860, maxHeight: 40, fontSize: 26, minFontSize: 20, fontWeight: 700, maxLines: 1, align: "center", baseline: "middle", color: "#E6C27A"
+      });
       c1.restore();
 
       // Slide 2: 4개 가로 번호 리딩 스트립
@@ -1423,14 +1350,11 @@
       drawTarotBg(c2, 2);
 
       c2.save();
-      c2.font = `900 48px ${FONT_KR}`;
-      c2.fillStyle = "#FFFFFF";
-      c2.textAlign = "center";
-      c2.textBaseline = "top";
-      const h2 = drawWrapped(c2, d.slide2.title, W / 2, 165, 920, 62, 2);
+      drawFittedText(c2, d.slide2.title, {
+        x: W / 2, y: 180, maxWidth: 920, maxHeight: 105, fontSize: 46, minFontSize: 30, fontWeight: 900, lineHeightRatio: 1.25, maxLines: 2, align: "center", color: "#FFFFFF"
+      });
 
-      const startY = Math.max(165 + h2 + 34, 285);
-      const gap = 24, rh = Math.min(206, (H - 130 - startY - gap * 3) / 4);
+      const startY = 305, gap = 22, rh = 210;
       (d.slide2.items || []).slice(0, 4).forEach((it, i) => {
         const y = startY + i * (rh + gap);
         roundRect(c2, 72, y, W - 144, rh, 22);
@@ -1440,26 +1364,21 @@
         c2.strokeStyle = "rgba(230, 194, 122, 0.5)";
         c2.stroke();
 
-        // 골드 번호 원형 배지
         c2.beginPath();
         c2.arc(148, y + rh / 2, 42, 0, Math.PI * 2);
         c2.fillStyle = "#E6C27A";
         c2.fill();
-        c2.font = `900 30px ${FONT_KR}`;
-        c2.fillStyle = "#110B22";
-        c2.textAlign = "center";
-        c2.textBaseline = "middle";
-        c2.fillText(it.label || `${i + 1}번`, 148, y + rh / 2 + 1);
+        drawFittedText(c2, it.label || `${i + 1}번`, {
+          x: 148, y: y + rh / 2, maxWidth: 72, maxHeight: 44, fontSize: 28, minFontSize: 18, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#110B22"
+        });
 
-        c2.textAlign = "left";
-        c2.textBaseline = "top";
-        c2.font = `800 31px ${FONT_KR}`;
-        c2.fillStyle = "#FFFFFF";
-        c2.fillText(it.headline, 218, y + 32, W - 320);
+        drawFittedText(c2, it.headline, {
+          x: 214, y: y + 28, maxWidth: W - 314, maxHeight: 46, fontSize: 30, minFontSize: 22, fontWeight: 800, maxLines: 1, color: "#FFFFFF"
+        });
 
-        c2.font = `500 24px ${FONT_KR}`;
-        c2.fillStyle = "#C4BCE0";
-        drawWrapped(c2, it.desc, 218, y + 84, W - 320, 34, 2);
+        drawFittedText(c2, it.desc, {
+          x: 214, y: y + 84, maxWidth: W - 314, maxHeight: 104, fontSize: 24, minFontSize: 19, fontWeight: 500, lineHeightRatio: 1.4, maxLines: 3, color: "#C4BCE0"
+        });
       });
       c2.restore();
 
@@ -1469,19 +1388,17 @@
       drawTarotBg(c3, 3);
 
       c3.save();
-      c3.font = `900 48px ${FONT_KR}`;
-      c3.fillStyle = "#E6C27A";
-      c3.textAlign = "center";
-      c3.textBaseline = "top";
-      const h3 = drawWrapped(c3, d.slide3.title, W / 2, 165, 920, 62, 2);
+      drawFittedText(c3, d.slide3.title, {
+        x: W / 2, y: 180, maxWidth: 920, maxHeight: 100, fontSize: 44, minFontSize: 30, fontWeight: 900, lineHeightRatio: 1.25, maxLines: 2, align: "center", color: "#E6C27A"
+      });
 
-      c3.font = `700 33px ${FONT_KR}`;
-      c3.fillStyle = "#FFFFFF";
-      const qh = drawWrapped(c3, d.slide3.quote, W / 2, 185 + h3 + 18, 860, 48, 3);
+      drawFittedText(c3, d.slide3.quote, {
+        x: W / 2, y: 295, maxWidth: 880, maxHeight: 135, fontSize: 32, minFontSize: 22, fontWeight: 700, lineHeightRatio: 1.4, maxLines: 3, align: "center", color: "#FFFFFF"
+      });
 
-      let sy = Math.max(220 + h3 + qh + 44, 480);
-      const stepH = 190, sGap = 28;
+      const stepH = 228, sGap = 24;
       (d.slide3.points || []).slice(0, 3).forEach((pt, i) => {
+        const sy = 460 + i * (stepH + sGap);
         roundRect(c3, 72, sy, W - 144, stepH, 24);
         c3.fillStyle = "rgba(230, 194, 122, 0.10)";
         c3.fill();
@@ -1489,16 +1406,13 @@
         c3.strokeStyle = "rgba(230, 194, 122, 0.55)";
         c3.stroke();
 
-        c3.font = `800 22px ${FONT_KR}`;
-        c3.fillStyle = "#E6C27A";
-        c3.textAlign = "left";
-        c3.textBaseline = "top";
-        c3.fillText(`GOLDEN STEP 0${i + 1}`, 110, sy + 28);
+        drawFittedText(c3, `GOLDEN STEP 0${i + 1}`, {
+          x: 110, y: sy + 28, maxWidth: 400, maxHeight: 34, fontSize: 22, minFontSize: 18, fontWeight: 800, maxLines: 1, color: "#E6C27A"
+        });
 
-        c3.font = `600 28px ${FONT_KR}`;
-        c3.fillStyle = "#FFFFFF";
-        drawWrapped(c3, pt, 110, sy + 72, W - 220, 42, 2);
-        sy += stepH + sGap;
+        drawFittedText(c3, pt, {
+          x: 110, y: sy + 74, maxWidth: W - 220, maxHeight: 132, fontSize: 28, minFontSize: 20, fontWeight: 600, lineHeightRatio: 1.42, maxLines: 3, color: "#FFFFFF"
+        });
       });
       c3.restore();
 
@@ -1508,60 +1422,47 @@
       drawTarotBg(c4, 4);
 
       c4.save();
-      drawCrescent(c4, W / 2, 225, 42, "#E6C27A", "#150F2B");
+      drawCrescent(c4, W / 2, 222, 42, "#E6C27A", "#150F2B");
 
-      c4.font = `700 24px ${FONT_KR}`;
-      c4.fillStyle = "#E6C27A";
-      c4.textAlign = "center";
-      c4.textBaseline = "top";
-      c4.fillText(sanitizeCtaEyebrow(d.slide4.eyebrow), W / 2, 295);
+      drawFittedText(c4, sanitizeCtaEyebrow(d.slide4.eyebrow), {
+        x: W / 2, y: 286, maxWidth: 880, maxHeight: 38, fontSize: 24, minFontSize: 19, fontWeight: 700, maxLines: 1, align: "center", color: "#E6C27A"
+      });
 
-      c4.font = `900 56px ${FONT_KR}`;
-      c4.fillStyle = "#FFFFFF";
-      drawWrapped(c4, d.slide4.title, W / 2, 345, 900, 74, 2);
+      drawFittedText(c4, d.slide4.title, {
+        x: W / 2, y: 336, maxWidth: 900, maxHeight: 165, fontSize: 54, minFontSize: 34, fontWeight: 900, lineHeightRatio: 1.3, maxLines: 2, align: "center", color: "#FFFFFF"
+      });
 
-      // 상담사 대기 상태 태그
-      roundRect(c4, W / 2 - 230, 540, 460, 58, 29);
+      roundRect(c4, W / 2 - 250, 528, 500, 58, 29);
       c4.fillStyle = "rgba(16, 185, 129, 0.16)";
       c4.fill();
       c4.lineWidth = 1.5;
       c4.strokeStyle = "#10B981";
       c4.stroke();
-      c4.font = `700 24px ${FONT_KR}`;
-      c4.fillStyle = "#6EE7B7";
-      c4.textBaseline = "middle";
-      c4.fillText("●  지금 타로·사주 전문가 실시간 대기 중", W / 2, 570);
+      drawFittedText(c4, "●  지금 타로·사주 전문가 실시간 대기 중", {
+        x: W / 2, y: 557, maxWidth: 460, maxHeight: 36, fontSize: 23, minFontSize: 18, fontWeight: 700, maxLines: 1, align: "center", baseline: "middle", color: "#6EE7B7"
+      });
 
-      // 혜택 박스
-      roundRect(c4, 84, 650, W - 168, 290, 28);
+      roundRect(c4, 80, 625, W - 160, 310, 28);
       c4.fillStyle = "rgba(33, 24, 68, 0.9)";
       c4.fill();
       c4.lineWidth = 2;
       c4.strokeStyle = "rgba(230, 194, 122, 0.45)";
       c4.stroke();
 
-      c4.textAlign = "left";
-      c4.font = `800 30px ${FONT_KR}`;
-      c4.fillStyle = "#FFFFFF";
-      c4.fillText("🎁  신규 가입 즉시 10,000코인 무료 지급", 136, 725);
-      c4.fillText("🔥  첫 결제(3만 원 이상) 시 50% 추가 보너스", 136, 800);
-      c4.fillStyle = "#C4BCE0";
-      c4.font = `600 26px ${FONT_KR}`;
-      c4.fillText("📞  비밀 보장 1:1 전화 타로 · 사주 · 신점", 136, 875);
+      drawFittedText(c4, "🎁  신규 가입 즉시 10,000코인 무료 지급", { x: 130, y: 695, maxWidth: W - 260, maxHeight: 44, fontSize: 29, minFontSize: 21, fontWeight: 800, maxLines: 1, baseline: "middle", color: "#FFFFFF" });
+      drawFittedText(c4, "🔥  첫 결제(3만 원 이상) 시 50% 추가 보너스", { x: 130, y: 780, maxWidth: W - 260, maxHeight: 44, fontSize: 29, minFontSize: 21, fontWeight: 800, maxLines: 1, baseline: "middle", color: "#FFFFFF" });
+      drawFittedText(c4, "📞  비밀 보장 1:1 전화 타로 · 사주 · 신점", { x: 130, y: 865, maxWidth: W - 260, maxHeight: 44, fontSize: 26, minFontSize: 20, fontWeight: 600, maxLines: 1, baseline: "middle", color: "#C4BCE0" });
 
-      // 글로잉 플로팅 CTA 버튼
       c4.shadowColor = "rgba(230, 194, 122, 0.55)";
       c4.shadowBlur = 32;
-      roundRect(c4, 84, 1015, W - 168, 114, 57);
+      roundRect(c4, 80, 1005, W - 160, 114, 57);
       c4.fillStyle = "#E6C27A";
       c4.fill();
       c4.shadowBlur = 0;
 
-      c4.font = `900 33px ${FONT_KR}`;
-      c4.fillStyle = "#110B22";
-      c4.textAlign = "center";
-      c4.textBaseline = "middle";
-      c4.fillText(d.slide4.ctaButton || "프로필 링크에서 1:1 상담 확인하기 →", W / 2, 1073, W - 220);
+      drawFittedText(c4, d.slide4.ctaButton || "프로필 링크에서 1:1 상담 확인하기 →", {
+        x: W / 2, y: 1062, maxWidth: W - 220, maxHeight: 50, fontSize: 32, minFontSize: 22, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#110B22"
+      });
       c4.restore();
     }
 
@@ -1569,7 +1470,6 @@
     // 8-10. [CONCEPT 3] 카톡 찐후기형 (잠금화면 알림 + 카톡 말풍선 + 형광펜 메모)
     // =========================================================================
     function renderKakaoReview(d) {
-      // Slide 1: 스마트폰 잠금화면 알림 팝업 스타일
       const c1 = document.getElementById("canvas1").getContext("2d");
       c1.clearRect(0, 0, W, H);
       const g1 = c1.createLinearGradient(0, 0, 0, H);
@@ -1579,112 +1479,69 @@
       c1.fillRect(0, 0, W, H);
 
       c1.save();
-      c1.font = `700 28px ${FONT_KR}`;
-      c1.fillStyle = "rgba(255,255,255,0.75)";
-      c1.textAlign = "center";
-      c1.textBaseline = "top";
-      c1.fillText("12월 9일 수요일", W / 2, 110);
+      drawFittedText(c1, "12월 9일 수요일", { x: W / 2, y: 105, maxWidth: 600, maxHeight: 40, fontSize: 28, minFontSize: 22, fontWeight: 700, maxLines: 1, align: "center", color: "rgba(255,255,255,0.75)" });
+      drawFittedText(c1, "23:47", { x: W / 2, y: 150, maxWidth: 600, maxHeight: 150, fontSize: 128, minFontSize: 90, fontWeight: 900, maxLines: 1, align: "center", color: "#FFFFFF" });
 
-      c1.font = `900 132px ${FONT_KR}`;
-      c1.fillStyle = "#FFFFFF";
-      c1.fillText("23:47", W / 2, 155);
-
-      // 잠금화면 알림 카드 1 (메인 훅)
-      roundRect(c1, 68, 370, W - 136, 360, 36);
+      roundRect(c1, 72, 360, W - 144, 355, 36);
       c1.fillStyle = "rgba(255, 255, 255, 0.94)";
       c1.fill();
 
-      c1.textAlign = "left";
-      c1.font = `800 24px ${FONT_KR}`;
-      c1.fillStyle = "#EF2B3A";
-      c1.fillText("모운 · 모두의 운세", 112, 412);
-      c1.textAlign = "right";
-      c1.font = `600 22px ${FONT_KR}`;
-      c1.fillStyle = "#64748B";
-      c1.fillText("방금 전", W - 112, 412);
+      drawFittedText(c1, "모운 · 모두의 운세", { x: 112, y: 400, maxWidth: 500, maxHeight: 36, fontSize: 24, minFontSize: 20, fontWeight: 800, maxLines: 1, color: "#EF2B3A" });
+      drawFittedText(c1, "방금 전", { x: W - 112, y: 400, maxWidth: 200, maxHeight: 36, fontSize: 22, minFontSize: 18, fontWeight: 600, maxLines: 1, align: "right", color: "#64748B" });
+      drawFittedText(c1, d.slide1.title, { x: 112, y: 454, maxWidth: W - 224, maxHeight: 230, fontSize: 52, minFontSize: 32, fontWeight: 900, lineHeightRatio: 1.3, maxLines: 3, color: "#18181B" });
 
-      c1.textAlign = "left";
-      c1.font = `900 54px ${FONT_KR}`;
-      c1.fillStyle = "#18181B";
-      drawWrapped(c1, d.slide1.title, 112, 468, W - 224, 70, 3);
-
-      // 잠금화면 알림 카드 2 (서브 후기)
-      roundRect(c1, 68, 765, W - 136, 230, 34);
-      c1.fillStyle = "rgba(255, 255, 255, 0.86)";
+      roundRect(c1, 72, 745, W - 144, 240, 34);
+      c1.fillStyle = "rgba(255, 255, 255, 0.88)";
       c1.fill();
-      c1.font = `800 24px ${FONT_KR}`;
-      c1.fillStyle = "#18181B";
-      c1.fillText("💬 내담자 실제 후기 도착", 112, 805);
-      c1.font = `600 28px ${FONT_KR}`;
-      c1.fillStyle = "#3F3F46";
-      drawWrapped(c1, d.slide1.subtitle, 112, 855, W - 224, 42, 2);
+      drawFittedText(c1, "💬 내담자 실제 후기 도착", { x: 112, y: 785, maxWidth: W - 224, maxHeight: 36, fontSize: 24, minFontSize: 20, fontWeight: 800, maxLines: 1, color: "#18181B" });
+      drawFittedText(c1, d.slide1.subtitle, { x: 112, y: 836, maxWidth: W - 224, maxHeight: 125, fontSize: 28, minFontSize: 20, fontWeight: 600, lineHeightRatio: 1.42, maxLines: 3, color: "#3F3F46" });
 
-      // 하단 스와이프 유도
-      roundRect(c1, W / 2 - 200, 1080, 400, 74, 37);
+      roundRect(c1, W / 2 - 210, 1060, 420, 76, 38);
       c1.fillStyle = "#FEE500";
       c1.fill();
-      c1.font = `900 28px ${FONT_KR}`;
-      c1.fillStyle = "#18181B";
-      c1.textAlign = "center";
-      c1.textBaseline = "middle";
-      c1.fillText("알림 열어서 후기 보기 →", W / 2, 1118);
+      drawFittedText(c1, "알림 열어서 후기 보기 →", { x: W / 2, y: 1098, maxWidth: 380, maxHeight: 44, fontSize: 28, minFontSize: 20, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#18181B" });
 
       drawFooter(c1, true, "#FEE500", "rgba(255,255,255,0.2)", 1);
       c1.restore();
 
-      // Slide 2: 리얼 카톡 대화창 (하늘색 배경 + 좌/우 말풍선)
+      // Slide 2: 리얼 카톡 대화창
       const c2 = document.getElementById("canvas2").getContext("2d");
       c2.clearRect(0, 0, W, H);
       c2.fillStyle = "#BACEE0";
       c2.fillRect(0, 0, W, H);
 
-      // 상단 채팅 헤더
-      c2.fillStyle = "rgba(255,255,255,0.92)";
+      c2.fillStyle = "rgba(255,255,255,0.94)";
       c2.fillRect(0, 0, W, 140);
-      drawBrandLogo(c2, false, 68, 44, 240, 52);
+      drawBrandLogo(c2, false, 72, 44, 240, 52);
       c2.save();
-      c2.font = `800 28px ${FONT_KR}`;
-      c2.fillStyle = "#18181B";
-      c2.textAlign = "right";
-      c2.textBaseline = "middle";
-      c2.fillText("실제 상담 후기방 (99+)", W - 68, 70);
+      drawFittedText(c2, "실제 상담 후기방 (99+)", { x: W - 72, y: 70, maxWidth: 420, maxHeight: 40, fontSize: 26, minFontSize: 20, fontWeight: 800, maxLines: 1, align: "right", baseline: "middle", color: "#18181B" });
+      drawFittedText(c2, d.slide2.title, { x: W / 2, y: 170, maxWidth: W - 144, maxHeight: 56, fontSize: 36, minFontSize: 24, fontWeight: 800, maxLines: 1, align: "center", color: "#1E293B" });
 
-      c2.font = `800 36px ${FONT_KR}`;
-      c2.fillStyle = "#1E293B";
-      c2.textAlign = "center";
-      c2.textBaseline = "top";
-      c2.fillText(d.slide2.title, W / 2, 175, W - 120);
-
-      let by = 250;
+      let by = 246;
       (d.slide2.items || []).slice(0, 4).forEach((it, idx) => {
         const isRight = idx % 2 === 1;
-        const bw = 740, bh = 205;
-        const bx = isRight ? W - 64 - bw : 64;
+        const bw = 740, bh = 216;
+        const bx = isRight ? W - 72 - bw : 72;
 
         roundRect(c2, bx, by, bw, bh, 28);
         c2.fillStyle = isRight ? "#FEE500" : "#FFFFFF";
         c2.fill();
 
-        c2.textAlign = "left";
-        c2.textBaseline = "top";
-        c2.font = `800 22px ${FONT_KR}`;
-        c2.fillStyle = isRight ? "#854D0E" : "#EF2B3A";
-        c2.fillText(it.label || (isRight ? "모운 상담사" : "내담자"), bx + 32, by + 24);
-
-        c2.font = `800 30px ${FONT_KR}`;
-        c2.fillStyle = "#18181B";
-        c2.fillText(it.headline, bx + 32, by + 60, bw - 64);
-
-        c2.font = `500 24px ${FONT_KR}`;
-        c2.fillStyle = "#3F3F46";
-        drawWrapped(c2, it.desc, bx + 32, by + 106, bw - 64, 34, 2);
-
-        by += bh + 28;
+        drawFittedText(c2, it.label || (isRight ? "모운 상담사" : "내담자"), {
+          x: bx + 32, y: by + 22, maxWidth: bw - 64, maxHeight: 32, fontSize: 22, minFontSize: 18, fontWeight: 800, maxLines: 1, color: isRight ? "#854D0E" : "#EF2B3A"
+        });
+        drawFittedText(c2, it.headline, {
+          x: bx + 32, y: by + 58, maxWidth: bw - 64, maxHeight: 44, fontSize: 29, minFontSize: 21, fontWeight: 800, maxLines: 1, color: "#18181B"
+        });
+        drawFittedText(c2, it.desc, {
+          x: bx + 32, y: by + 108, maxWidth: bw - 64, maxHeight: 92, fontSize: 24, minFontSize: 19, fontWeight: 500, lineHeightRatio: 1.38, maxLines: 2, color: "#3F3F46"
+        });
+        by += bh + 22;
       });
       drawFooter(c2, false, "#18181B", "rgba(0,0,0,0.12)", 2);
       c2.restore();
 
-      // Slide 3: 화이트 메모지 + 노란 형광펜 밑줄 + 별점 5.0
+      // Slide 3: 화이트 메모지 + 노란 형광펜 밑줄
       const c3 = document.getElementById("canvas3").getContext("2d");
       c3.clearRect(0, 0, W, H);
       c3.fillStyle = "#F4F5F7";
@@ -1692,45 +1549,35 @@
       drawBrandLogo(c3, false, 72, 54, 240, 52);
 
       c3.save();
-      roundRect(c3, 64, 148, W - 128, 1060, 28);
+      roundRect(c3, 72, 165, W - 144, 1045, 28);
       c3.fillStyle = "#FFFFFF";
       c3.fill();
       c3.lineWidth = 2;
       c3.strokeStyle = "#E2E8F0";
       c3.stroke();
 
-      c3.font = `800 36px ${FONT_KR}`;
-      c3.fillStyle = "#F59E0B";
-      c3.textAlign = "left";
-      c3.textBaseline = "top";
-      c3.fillText("★ ★ ★ ★ ★  5.0", 112, 200);
+      drawFittedText(c3, "★ ★ ★ ★ ★  5.0", { x: 112, y: 205, maxWidth: 460, maxHeight: 46, fontSize: 34, minFontSize: 26, fontWeight: 800, maxLines: 1, color: "#F59E0B" });
 
-      // 형광펜 하이라이트 효과
       c3.fillStyle = "#FEF08A";
-      c3.fillRect(108, 298, W - 220, 44);
-      c3.fillRect(108, 362, W - 340, 44);
+      c3.fillRect(108, 294, W - 220, 42);
+      c3.fillRect(108, 356, W - 340, 42);
 
-      c3.font = `900 44px ${FONT_KR}`;
-      c3.fillStyle = "#18181B";
-      drawWrapped(c3, d.slide3.quote, 112, 286, W - 224, 64, 3);
+      drawFittedText(c3, d.slide3.quote, {
+        x: 112, y: 280, maxWidth: W - 224, maxHeight: 195, fontSize: 42, minFontSize: 28, fontWeight: 900, lineHeightRatio: 1.4, maxLines: 3, color: "#18181B"
+      });
 
-      let py = 540;
       (d.slide3.points || []).slice(0, 3).forEach((pt, idx) => {
-        roundRect(c3, 112, py, W - 224, 175, 20);
+        const py = 510 + idx * 222;
+        roundRect(c3, 112, py, W - 224, 198, 20);
         c3.fillStyle = "#F8FAFC";
         c3.fill();
-        c3.font = `800 24px ${FONT_KR}`;
-        c3.fillStyle = "#EF2B3A";
-        c3.fillText(`POINT 0${idx + 1}`, 144, py + 28);
-        c3.font = `600 28px ${FONT_KR}`;
-        c3.fillStyle = "#1E293B";
-        drawWrapped(c3, pt, 144, py + 70, W - 288, 40, 2);
-        py += 200;
+        drawFittedText(c3, `POINT 0${idx + 1}`, { x: 144, y: py + 26, maxWidth: 300, maxHeight: 34, fontSize: 23, minFontSize: 18, fontWeight: 800, maxLines: 1, color: "#EF2B3A" });
+        drawFittedText(c3, pt, { x: 144, y: py + 68, maxWidth: W - 288, maxHeight: 112, fontSize: 27, minFontSize: 20, fontWeight: 600, lineHeightRatio: 1.42, maxLines: 3, color: "#1E293B" });
       });
       drawFooter(c3, false, "#EAB308", "#E2E8F0", 3);
       c3.restore();
 
-      // Slide 4: 깔끔한 모바일 앱 설치/이동 배너 카드
+      // Slide 4: 모바일 앱 배너 CTA
       const c4 = document.getElementById("canvas4").getContext("2d");
       c4.clearRect(0, 0, W, H);
       c4.fillStyle = "#FFFFFF";
@@ -1741,40 +1588,26 @@
       roundRect(c4, 72, 180, W - 144, 330, 32);
       c4.fillStyle = "#18181B";
       c4.fill();
-      c4.font = `700 26px ${FONT_KR}`;
-      c4.fillStyle = "#FEE500";
-      c4.textAlign = "left";
-      c4.textBaseline = "top";
-      c4.fillText(sanitizeCtaEyebrow(d.slide4.eyebrow), 120, 232);
-
-      c4.font = `900 54px ${FONT_KR}`;
-      c4.fillStyle = "#FFFFFF";
-      drawWrapped(c4, d.slide4.title, 120, 290, W - 240, 72, 2);
+      drawFittedText(c4, sanitizeCtaEyebrow(d.slide4.eyebrow), { x: 120, y: 228, maxWidth: W - 240, maxHeight: 40, fontSize: 26, minFontSize: 20, fontWeight: 700, maxLines: 1, color: "#FEE500" });
+      drawFittedText(c4, d.slide4.title, { x: 120, y: 286, maxWidth: W - 240, maxHeight: 180, fontSize: 52, minFontSize: 34, fontWeight: 900, lineHeightRatio: 1.32, maxLines: 2, color: "#FFFFFF" });
 
       const list4 = [
-        { icon: "🎁", t: "신규 가입 즉시 10,000코인 무료 지급" },
-        { icon: "🔥", t: "첫 결제(3만 원 이상) 시 50% 추가 보너스" },
-        { icon: "📞", t: "24시간 실시간 1:1 전화 타로·사주·신점" }
+        "🎁   신규 가입 즉시 10,000코인 무료 지급",
+        "🔥   첫 결제(3만 원 이상) 시 50% 추가 보너스",
+        "📞   24시간 실시간 1:1 전화 타로·사주·신점"
       ];
-      list4.forEach((b, i) => {
-        const y = 565 + i * 135;
+      list4.forEach((txt, i) => {
+        const y = 555 + i * 135;
         roundRect(c4, 72, y, W - 144, 110, 22);
         c4.fillStyle = "#F4F5F7";
         c4.fill();
-        c4.font = `800 30px ${FONT_KR}`;
-        c4.fillStyle = "#18181B";
-        c4.textBaseline = "middle";
-        c4.fillText(`${b.icon}   ${b.t}`, 112, y + 56, W - 220);
+        drawFittedText(c4, txt, { x: 112, y: y + 55, maxWidth: W - 224, maxHeight: 46, fontSize: 29, minFontSize: 21, fontWeight: 800, maxLines: 1, baseline: "middle", color: "#18181B" });
       });
 
-      roundRect(c4, 72, 1020, W - 144, 112, 28);
+      roundRect(c4, 72, 1010, W - 144, 114, 28);
       c4.fillStyle = "#FEE500";
       c4.fill();
-      c4.font = `900 34px ${FONT_KR}`;
-      c4.fillStyle = "#18181B";
-      c4.textAlign = "center";
-      c4.textBaseline = "middle";
-      c4.fillText(d.slide4.ctaButton || "프로필 링크에서 1:1 상담 확인하기 →", W / 2, 1077, W - 200);
+      drawFittedText(c4, d.slide4.ctaButton || "프로필 링크에서 1:1 상담 확인하기 →", { x: W / 2, y: 1067, maxWidth: W - 200, maxHeight: 50, fontSize: 33, minFontSize: 22, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#18181B" });
       drawFooter(c4, false, "#18181B", "#E5E7EB", 4);
       c4.restore();
     }
@@ -1806,53 +1639,35 @@
       ctx.lineWidth = 4;
       ctx.strokeStyle = "#D9383A";
       ctx.stroke();
-      ctx.font = `900 28px ${FONT_KR}`;
-      ctx.fillStyle = "#D9383A";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(text, cx, cy + 2);
+      drawFittedText(ctx, text, { x: cx, y: cy + 1, maxWidth: 72, maxHeight: 40, fontSize: 26, minFontSize: 18, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#D9383A" });
       ctx.restore();
     }
 
     function renderShinjeomOX(d) {
-      // Slide 1: 강렬한 타이포 + 우측 세로쓰기 포인트 + 붉은 낙관
       const c1 = document.getElementById("canvas1").getContext("2d");
       c1.clearRect(0, 0, W, H);
       drawShinjeomBg(c1, 1);
 
       c1.save();
-      // 우측 세로쓰기 띠
       c1.fillStyle = "rgba(217, 56, 58, 0.15)";
-      c1.fillRect(W - 185, 160, 105, 860);
+      c1.fillRect(W - 185, 180, 105, 830);
       const vText = (d.slide1.badge || "신점주의보").replace(/\s+/g, "").slice(0, 6);
-      c1.font = `900 44px ${FONT_KR}`;
+      c1.font = `900 42px ${FONT_KR}`;
       c1.fillStyle = "#D9383A";
       c1.textAlign = "center";
       c1.textBaseline = "middle";
-      [...vText].forEach((ch, idx) => c1.fillText(ch, W - 132, 240 + idx * 92));
+      [...vText].forEach((ch, idx) => c1.fillText(ch, W - 132, 245 + idx * 90));
+      drawRedStamp(c1, W - 132, 930, "신점");
 
-      drawRedStamp(c1, W - 132, 940, "신점");
+      drawFittedText(c1, `⚡ ${d.slide1.eyebrow || "신점 팩트폭격"}`, { x: 84, y: 230, maxWidth: 720, maxHeight: 42, fontSize: 28, minFontSize: 20, fontWeight: 800, maxLines: 1, color: "#D9383A" });
+      const t1 = drawFittedText(c1, d.slide1.title, { x: 84, y: 290, maxWidth: 730, maxHeight: 340, fontSize: 80, minFontSize: 46, fontWeight: 900, lineHeightRatio: 1.25, maxLines: 3, color: "#F5F2EB" });
 
-      c1.textAlign = "left";
-      c1.textBaseline = "top";
-      c1.font = `800 28px ${FONT_KR}`;
+      const barY = Math.min(325 + t1.height, 665);
       c1.fillStyle = "#D9383A";
-      c1.fillText(`⚡ ${d.slide1.eyebrow || "신점 팩트폭격"}`, 84, 240);
+      c1.fillRect(84, barY, 110, 6);
 
-      c1.font = `900 84px ${FONT_KR}`;
-      c1.fillStyle = "#F5F2EB";
-      const th = drawWrapped(c1, d.slide1.title, 84, 305, 740, 108, 3);
-
-      c1.fillStyle = "#D9383A";
-      c1.fillRect(84, 345 + th, 110, 6);
-
-      c1.font = `500 32px ${FONT_KR}`;
-      c1.fillStyle = "#B8B2A8";
-      drawWrapped(c1, d.slide1.subtitle, 84, 385 + th, 730, 48, 3);
-
-      c1.font = `800 28px ${FONT_KR}`;
-      c1.fillStyle = "#F5F2EB";
-      c1.fillText("옆으로 넘겨 확인하기  →", 84, 1140);
+      drawFittedText(c1, d.slide1.subtitle, { x: 84, y: barY + 34, maxWidth: 720, maxHeight: 210, fontSize: 31, minFontSize: 22, fontWeight: 500, lineHeightRatio: 1.45, maxLines: 3, color: "#B8B2A8" });
+      drawFittedText(c1, "옆으로 넘겨 확인하기  →", { x: 84, y: 1145, maxWidth: 600, maxHeight: 40, fontSize: 28, minFontSize: 22, fontWeight: 800, maxLines: 1, color: "#F5F2EB" });
       c1.restore();
 
       // Slide 2: 좌·우 2단 분할 (⭕ 해야 할 것 vs ❌ 피할 것)
@@ -1861,60 +1676,40 @@
       drawShinjeomBg(c2, 2);
 
       c2.save();
-      c2.font = `900 48px ${FONT_KR}`;
-      c2.fillStyle = "#F5F2EB";
-      c2.textAlign = "center";
-      c2.textBaseline = "top";
-      c2.fillText(d.slide2.title, W / 2, 165, W - 140);
+      drawFittedText(c2, d.slide2.title, { x: W / 2, y: 180, maxWidth: W - 152, maxHeight: 74, fontSize: 46, minFontSize: 28, fontWeight: 900, maxLines: 1, align: "center", color: "#F5F2EB" });
 
       const items = (d.slide2.items || []).slice(0, 4);
-      const colW = 450, topY = 265, colH = 920;
+      const colW = 452, topY = 275, colH = 935;
 
-      // 좌측: ⭕ 해야 할 것
       roundRect(c2, 72, topY, colW, colH, 22);
       c2.fillStyle = "rgba(16, 185, 129, 0.08)";
       c2.fill();
       c2.lineWidth = 2.5;
       c2.strokeStyle = "#10B981";
       c2.stroke();
+      drawFittedText(c2, "⭕ 해야 할 것", { x: 72 + colW / 2, y: topY + 34, maxWidth: colW - 40, maxHeight: 48, fontSize: 34, minFontSize: 24, fontWeight: 900, maxLines: 1, align: "center", color: "#10B981" });
 
-      c2.font = `900 36px ${FONT_KR}`;
-      c2.fillStyle = "#10B981";
-      c2.fillText("⭕ 해야 할 것", 72 + colW / 2, topY + 34);
-
-      // 우측: ❌ 피할 것
       roundRect(c2, W - 72 - colW, topY, colW, colH, 22);
       c2.fillStyle = "rgba(217, 56, 58, 0.10)";
       c2.fill();
       c2.lineWidth = 2.5;
       c2.strokeStyle = "#D9383A";
       c2.stroke();
+      drawFittedText(c2, "❌ 피할 것", { x: W - 72 - colW / 2, y: topY + 34, maxWidth: colW - 40, maxHeight: 48, fontSize: 34, minFontSize: 24, fontWeight: 900, maxLines: 1, align: "center", color: "#EF4444" });
 
-      c2.fillStyle = "#EF4444";
-      c2.fillText("❌ 피할 것", W - 72 - colW / 2, topY + 34);
-
-      c2.textAlign = "left";
       [items[0], items[1]].forEach((it, idx) => {
         if (!it) return;
-        const y = topY + 125 + idx * 380;
-        c2.font = `800 32px ${FONT_KR}`;
-        c2.fillStyle = "#FFFFFF";
-        const hh = drawWrapped(c2, it.headline, 104, y, colW - 64, 44, 3);
-        c2.font = `500 25px ${FONT_KR}`;
-        c2.fillStyle = "#CBD5E1";
-        drawWrapped(c2, it.desc, 104, y + hh + 18, colW - 64, 38, 4);
+        const y = topY + 125 + idx * 390;
+        const hh = drawFittedText(c2, it.headline, { x: 102, y, maxWidth: colW - 60, maxHeight: 130, fontSize: 31, minFontSize: 22, fontWeight: 800, lineHeightRatio: 1.35, maxLines: 3, color: "#FFFFFF" });
+        drawFittedText(c2, it.desc, { x: 102, y: y + hh.height + 16, maxWidth: colW - 60, maxHeight: 200, fontSize: 24, minFontSize: 19, fontWeight: 500, lineHeightRatio: 1.45, maxLines: 5, color: "#CBD5E1" });
       });
 
       [items[2], items[3]].forEach((it, idx) => {
         if (!it) return;
-        const x = W - 72 - colW + 32;
-        const y = topY + 125 + idx * 380;
-        c2.font = `800 32px ${FONT_KR}`;
-        c2.fillStyle = "#FFFFFF";
-        const hh = drawWrapped(c2, it.headline, x, y, colW - 64, 44, 3);
-        c2.font = `500 25px ${FONT_KR}`;
-        c2.fillStyle = "#CBD5E1";
-        drawWrapped(c2, it.desc, x, y + hh + 18, colW - 64, 38, 4);
+        const x = W - 72 - colW + 30;
+        const y = topY + 125 + idx * 390;
+        const hh = drawFittedText(c2, it.headline, { x, y, maxWidth: colW - 60, maxHeight: 130, fontSize: 31, minFontSize: 22, fontWeight: 800, lineHeightRatio: 1.35, maxLines: 3, color: "#FFFFFF" });
+        drawFittedText(c2, it.desc, { x, y: y + hh.height + 16, maxWidth: colW - 60, maxHeight: 200, fontSize: 24, minFontSize: 19, fontWeight: 500, lineHeightRatio: 1.45, maxLines: 5, color: "#CBD5E1" });
       });
       c2.restore();
 
@@ -1924,41 +1719,24 @@
       drawShinjeomBg(c3, 3);
 
       c3.save();
-      c3.font = `900 50px ${FONT_KR}`;
-      c3.fillStyle = "#F5F2EB";
-      c3.textAlign = "left";
-      c3.textBaseline = "top";
-      const h3 = drawWrapped(c3, d.slide3.title, 76, 165, 920, 64, 2);
-
-      c3.font = `600 30px ${FONT_KR}`;
-      c3.fillStyle = "#D9383A";
-      drawWrapped(c3, d.slide3.quote, 76, 185 + h3 + 12, 920, 44, 2);
+      drawFittedText(c3, d.slide3.title, { x: 76, y: 180, maxWidth: 928, maxHeight: 112, fontSize: 48, minFontSize: 30, fontWeight: 900, lineHeightRatio: 1.25, maxLines: 2, color: "#F5F2EB" });
+      drawFittedText(c3, d.slide3.quote, { x: 76, y: 306, maxWidth: 928, maxHeight: 96, fontSize: 29, minFontSize: 21, fontWeight: 600, lineHeightRatio: 1.4, maxLines: 2, color: "#D9383A" });
 
       const rankColors = ["#E6C27A", "#D9383A", "#71717A"];
-      let ry = 430;
       (d.slide3.points || []).slice(0, 3).forEach((pt, i) => {
-        roundRect(c3, 76, ry, W - 152, 225, 20);
+        const ry = 430 + i * 260;
+        roundRect(c3, 76, ry, W - 152, 232, 20);
         c3.fillStyle = "#201F23";
         c3.fill();
         c3.lineWidth = 2;
         c3.strokeStyle = rankColors[i];
         c3.stroke();
 
-        roundRect(c3, 108, ry + 32, 120, 54, 12);
+        roundRect(c3, 108, ry + 28, 122, 52, 12);
         c3.fillStyle = rankColors[i];
         c3.fill();
-        c3.font = `900 28px ${FONT_KR}`;
-        c3.fillStyle = i === 0 ? "#151416" : "#FFFFFF";
-        c3.textAlign = "center";
-        c3.textBaseline = "middle";
-        c3.fillText(`TOP ${i + 1}`, 168, ry + 60);
-
-        c3.textAlign = "left";
-        c3.textBaseline = "top";
-        c3.font = `700 30px ${FONT_KR}`;
-        c3.fillStyle = "#F5F2EB";
-        drawWrapped(c3, pt, 108, ry + 112, W - 216, 44, 2);
-        ry += 255;
+        drawFittedText(c3, `TOP ${i + 1}`, { x: 169, y: ry + 54, maxWidth: 110, maxHeight: 36, fontSize: 26, minFontSize: 20, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: i === 0 ? "#151416" : "#FFFFFF" });
+        drawFittedText(c3, pt, { x: 108, y: ry + 102, maxWidth: W - 216, maxHeight: 110, fontSize: 29, minFontSize: 20, fontWeight: 700, lineHeightRatio: 1.42, maxLines: 3, color: "#F5F2EB" });
       });
       c3.restore();
 
@@ -1969,34 +1747,20 @@
 
       c4.save();
       c4.fillStyle = "#D9383A";
-      c4.fillRect(34, 180, W - 68, 96);
-      c4.font = `900 32px ${FONT_KR}`;
-      c4.fillStyle = "#FFFFFF";
-      c4.textAlign = "center";
-      c4.textBaseline = "middle";
-      c4.fillText(sanitizeCtaEyebrow(d.slide4.eyebrow), W / 2, 228);
+      c4.fillRect(34, 180, W - 68, 92);
+      drawFittedText(c4, sanitizeCtaEyebrow(d.slide4.eyebrow), { x: W / 2, y: 226, maxWidth: W - 140, maxHeight: 46, fontSize: 31, minFontSize: 22, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#FFFFFF" });
+      drawFittedText(c4, d.slide4.title, { x: W / 2, y: 315, maxWidth: 880, maxHeight: 175, fontSize: 54, minFontSize: 34, fontWeight: 900, lineHeightRatio: 1.32, maxLines: 2, align: "center", color: "#F5F2EB" });
 
-      c4.font = `900 56px ${FONT_KR}`;
-      c4.fillStyle = "#F5F2EB";
-      c4.textBaseline = "top";
-      drawWrapped(c4, d.slide4.title, W / 2, 330, 880, 76, 2);
+      drawRedStamp(c4, W / 2, 560, "모운");
 
-      drawRedStamp(c4, W / 2, 575, "모운");
+      drawFittedText(c4, "🎁  신규 가입 즉시 10,000코인 무료 지급", { x: W / 2, y: 670, maxWidth: 880, maxHeight: 44, fontSize: 29, minFontSize: 21, fontWeight: 700, maxLines: 1, align: "center", color: "#F5F2EB" });
+      drawFittedText(c4, "🔥  첫 결제(3만 원 이상) 시 50% 추가 보너스", { x: W / 2, y: 745, maxWidth: 880, maxHeight: 44, fontSize: 29, minFontSize: 21, fontWeight: 700, maxLines: 1, align: "center", color: "#F5F2EB" });
+      drawFittedText(c4, "📞  24시간 1:1 영점 · 신점 · 사주 · 타로", { x: W / 2, y: 820, maxWidth: 880, maxHeight: 44, fontSize: 27, minFontSize: 20, fontWeight: 600, maxLines: 1, align: "center", color: "#A8A39B" });
 
-      c4.font = `700 30px ${FONT_KR}`;
-      c4.fillStyle = "#F5F2EB";
-      c4.fillText("🎁  신규 가입 즉시 10,000코인 무료 지급", W / 2, 680);
-      c4.fillText("🔥  첫 결제(3만 원 이상) 시 50% 추가 보너스", W / 2, 755);
-      c4.fillStyle = "#A8A39B";
-      c4.fillText("📞  24시간 1:1 영점 · 신점 · 사주 · 타로", W / 2, 830);
-
-      roundRect(c4, 96, 975, W - 192, 114, 16);
+      roundRect(c4, 92, 980, W - 184, 114, 16);
       c4.fillStyle = "#D9383A";
       c4.fill();
-      c4.font = `900 33px ${FONT_KR}`;
-      c4.fillStyle = "#FFFFFF";
-      c4.textBaseline = "middle";
-      c4.fillText(d.slide4.ctaButton || "프로필 링크에서 1:1 상담 확인하기 →", W / 2, 1033, W - 240);
+      drawFittedText(c4, d.slide4.ctaButton || "프로필 링크에서 1:1 상담 확인하기 →", { x: W / 2, y: 1037, maxWidth: W - 240, maxHeight: 50, fontSize: 32, minFontSize: 22, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#FFFFFF" });
       c4.restore();
     }
 
@@ -2006,7 +1770,6 @@
     function drawChecklistBg(ctx, slideNum) {
       ctx.fillStyle = "#F3FBF7";
       ctx.fillRect(0, 0, W, H);
-      // 줄노트 가로선
       ctx.save();
       ctx.strokeStyle = "rgba(16, 185, 129, 0.14)";
       ctx.lineWidth = 2;
@@ -2026,66 +1789,43 @@
     }
 
     function renderChecklist(d) {
-      // Slide 1: 표지부터 체크박스 3개가 바로 보이는 훅
       const c1 = document.getElementById("canvas1").getContext("2d");
       c1.clearRect(0, 0, W, H);
       drawChecklistBg(c1, 1);
 
       c1.save();
-      roundRect(c1, 72, 168, 330, 54, 27);
+      roundRect(c1, 72, 180, 340, 54, 27);
       c1.fillStyle = "#10B981";
       c1.fill();
-      c1.font = `800 24px ${FONT_KR}`;
-      c1.fillStyle = "#FFFFFF";
-      c1.textAlign = "center";
-      c1.textBaseline = "middle";
-      c1.fillText(d.slide1.eyebrow || "1분 자가진단", 237, 196);
+      drawFittedText(c1, d.slide1.eyebrow || "1분 자가진단", { x: 242, y: 207, maxWidth: 300, maxHeight: 36, fontSize: 24, minFontSize: 18, fontWeight: 800, maxLines: 1, align: "center", baseline: "middle", color: "#FFFFFF" });
 
-      c1.textAlign = "left";
-      c1.textBaseline = "top";
-      c1.font = `900 76px ${FONT_KR}`;
-      c1.fillStyle = "#064E3B";
-      const th = drawWrapped(c1, d.slide1.title, 72, 255, 930, 96, 3);
+      const t1 = drawFittedText(c1, d.slide1.title, { x: 72, y: 256, maxWidth: 936, maxHeight: 250, fontSize: 74, minFontSize: 44, fontWeight: 900, lineHeightRatio: 1.25, maxLines: 3, color: "#064E3B" });
+      drawFittedText(c1, d.slide1.subtitle, { x: 72, y: Math.min(276 + t1.height, 530), maxWidth: 920, maxHeight: 100, fontSize: 29, minFontSize: 21, fontWeight: 600, lineHeightRatio: 1.4, maxLines: 2, color: "#047857" });
 
-      c1.font = `600 30px ${FONT_KR}`;
-      c1.fillStyle = "#047857";
-      drawWrapped(c1, d.slide1.subtitle, 72, 275 + th, 900, 44, 2);
-
-      // 미리보기 체크박스 3개
       const previews = [
         "요즘 들어 유독 결정하기 어려운 고민이 있다",
         "내 타이밍이 맞는지 자꾸 확신이 안 선다",
         "지금 내 운의 흐름을 정확히 알고 싶다"
       ];
-      let cy = 700;
       previews.forEach((p, idx) => {
-        roundRect(c1, 72, cy, W - 144, 120, 22);
+        const cy = 675 + idx * 150;
+        roundRect(c1, 72, cy, W - 144, 124, 22);
         c1.fillStyle = "#FFFFFF";
         c1.fill();
         c1.lineWidth = 2.5;
         c1.strokeStyle = "#A7F3D0";
         c1.stroke();
 
-        roundRect(c1, 108, cy + 34, 52, 52, 14);
+        roundRect(c1, 108, cy + 36, 52, 52, 14);
         c1.fillStyle = idx < 2 ? "#10B981" : "#ECFDF5";
         c1.fill();
         c1.lineWidth = 2.5;
         c1.strokeStyle = "#10B981";
         c1.stroke();
         if (idx < 2) {
-          c1.font = `900 32px ${FONT_KR}`;
-          c1.fillStyle = "#FFFFFF";
-          c1.textAlign = "center";
-          c1.textBaseline = "middle";
-          c1.fillText("✓", 134, cy + 61);
+          drawFittedText(c1, "✓", { x: 134, y: cy + 62, maxWidth: 44, maxHeight: 40, fontSize: 32, minFontSize: 24, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#FFFFFF" });
         }
-
-        c1.textAlign = "left";
-        c1.textBaseline = "middle";
-        c1.font = `700 29px ${FONT_KR}`;
-        c1.fillStyle = "#064E3B";
-        c1.fillText(p, 186, cy + 61, W - 300);
-        cy += 146;
+        drawFittedText(c1, p, { x: 186, y: cy + 62, maxWidth: W - 294, maxHeight: 72, fontSize: 28, minFontSize: 20, fontWeight: 700, maxLines: 2, baseline: "middle", color: "#064E3B" });
       });
       c1.restore();
 
@@ -2095,41 +1835,28 @@
       drawChecklistBg(c2, 2);
 
       c2.save();
-      c2.font = `900 48px ${FONT_KR}`;
-      c2.fillStyle = "#064E3B";
-      c2.textAlign = "left";
-      c2.textBaseline = "top";
-      c2.fillText(d.slide2.title || "나는 몇 개 해당될까?", 72, 165, W - 144);
+      drawFittedText(c2, d.slide2.title || "나는 몇 개 해당될까?", { x: 72, y: 180, maxWidth: W - 144, maxHeight: 74, fontSize: 46, minFontSize: 28, fontWeight: 900, maxLines: 1, color: "#064E3B" });
 
       const rawItems = d.slide2.items || [];
       const five = [...rawItems];
       while (five.length < 5) five.push({ headline: "지금 내 운의 정확한 방향이 궁금하다", desc: "" });
 
-      let y2 = 265;
       five.slice(0, 5).forEach((it, idx) => {
-        roundRect(c2, 72, y2, W - 144, 164, 22);
+        const y2 = 274 + idx * 188;
+        roundRect(c2, 72, y2, W - 144, 166, 22);
         c2.fillStyle = "#FFFFFF";
         c2.fill();
         c2.lineWidth = 2;
         c2.strokeStyle = "#A7F3D0";
         c2.stroke();
 
-        roundRect(c2, 106, y2 + 52, 60, 60, 16);
+        roundRect(c2, 106, y2 + 53, 60, 60, 16);
         c2.fillStyle = "#10B981";
         c2.fill();
-        c2.font = `900 32px ${FONT_KR}`;
-        c2.fillStyle = "#FFFFFF";
-        c2.textAlign = "center";
-        c2.textBaseline = "middle";
-        c2.fillText("✓", 136, y2 + 83);
+        drawFittedText(c2, "✓", { x: 136, y: y2 + 83, maxWidth: 48, maxHeight: 40, fontSize: 32, minFontSize: 24, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#FFFFFF" });
 
-        c2.textAlign = "left";
-        c2.textBaseline = "top";
-        c2.font = `800 29px ${FONT_KR}`;
-        c2.fillStyle = "#064E3B";
         const text = it.desc ? `${it.headline} — ${it.desc}` : it.headline;
-        drawWrapped(c2, text, 192, y2 + 44, W - 300, 40, 2);
-        y2 += 188;
+        drawFittedText(c2, text, { x: 192, y: y2 + 83, maxWidth: W - 300, maxHeight: 120, fontSize: 28, minFontSize: 20, fontWeight: 800, lineHeightRatio: 1.38, maxLines: 3, baseline: "middle", color: "#064E3B" });
       });
       c2.restore();
 
@@ -2139,55 +1866,37 @@
       drawChecklistBg(c3, 3);
 
       c3.save();
-      roundRect(c3, 72, 165, W - 144, 1045, 28);
+      roundRect(c3, 72, 175, W - 144, 1035, 28);
       c3.fillStyle = "#FFFFFF";
       c3.fill();
       c3.lineWidth = 3;
       c3.strokeStyle = "#10B981";
       c3.stroke();
 
-      roundRect(c3, 72, 165, W - 144, 115, 25);
+      roundRect(c3, 72, 175, W - 144, 110, 25);
       c3.fillStyle = "#10B981";
       c3.fill();
-      c3.fillRect(72, 250, W - 144, 30);
+      c3.fillRect(72, 255, W - 144, 30);
 
-      c3.font = `900 38px ${FONT_KR}`;
-      c3.fillStyle = "#FFFFFF";
-      c3.textAlign = "center";
-      c3.textBaseline = "middle";
-      c3.fillText(`💊  ${d.slide3.title || "점수별 맞춤 처방전"}`, W / 2, 224);
-
-      c3.font = `700 32px ${FONT_KR}`;
-      c3.fillStyle = "#064E3B";
-      c3.textBaseline = "top";
-      drawWrapped(c3, d.slide3.quote, W / 2, 320, W - 240, 48, 2);
+      drawFittedText(c3, `💊  ${d.slide3.title || "점수별 맞춤 처방전"}`, { x: W / 2, y: 230, maxWidth: W - 200, maxHeight: 54, fontSize: 36, minFontSize: 24, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#FFFFFF" });
+      drawFittedText(c3, d.slide3.quote, { x: W / 2, y: 318, maxWidth: W - 230, maxHeight: 118, fontSize: 31, minFontSize: 22, fontWeight: 700, lineHeightRatio: 1.4, maxLines: 2, align: "center", color: "#064E3B" });
 
       const badges = ["0~1개 · 안정", "2~3개 · 변곡점", "4~5개 · 긴급 처방"];
       const bCols = ["#10B981", "#F59E0B", "#EF4444"];
-      let py = 490;
       (d.slide3.points || []).slice(0, 3).forEach((pt, i) => {
-        roundRect(c3, 116, py, W - 232, 200, 20);
+        const py = 468 + i * 240;
+        roundRect(c3, 114, py, W - 228, 214, 20);
         c3.fillStyle = "#F8FAFC";
         c3.fill();
         c3.lineWidth = 2;
         c3.strokeStyle = bCols[i];
         c3.stroke();
 
-        roundRect(c3, 144, py + 26, 230, 46, 23);
+        roundRect(c3, 144, py + 24, 236, 46, 23);
         c3.fillStyle = bCols[i];
         c3.fill();
-        c3.font = `800 23px ${FONT_KR}`;
-        c3.fillStyle = "#FFFFFF";
-        c3.textAlign = "center";
-        c3.textBaseline = "middle";
-        c3.fillText(badges[i], 259, py + 50);
-
-        c3.textAlign = "left";
-        c3.textBaseline = "top";
-        c3.font = `700 28px ${FONT_KR}`;
-        c3.fillStyle = "#1E293B";
-        drawWrapped(c3, pt, 144, py + 94, W - 288, 40, 2);
-        py += 230;
+        drawFittedText(c3, badges[i], { x: 262, y: py + 47, maxWidth: 210, maxHeight: 34, fontSize: 23, minFontSize: 18, fontWeight: 800, maxLines: 1, align: "center", baseline: "middle", color: "#FFFFFF" });
+        drawFittedText(c3, pt, { x: 144, y: py + 88, maxWidth: W - 288, maxHeight: 108, fontSize: 27, minFontSize: 20, fontWeight: 700, lineHeightRatio: 1.4, maxLines: 3, color: "#1E293B" });
       });
       c3.restore();
 
@@ -2197,41 +1906,27 @@
       drawChecklistBg(c4, 4);
 
       c4.save();
-      roundRect(c4, 72, 175, W - 144, 420, 32);
+      roundRect(c4, 72, 180, W - 144, 400, 32);
       c4.fillStyle = "#064E3B";
       c4.fill();
-      c4.font = `800 26px ${FONT_KR}`;
-      c4.fillStyle = "#6EE7B7";
-      c4.textAlign = "center";
-      c4.textBaseline = "top";
-      c4.fillText(sanitizeCtaEyebrow(d.slide4.eyebrow), W / 2, 235);
+      drawFittedText(c4, sanitizeCtaEyebrow(d.slide4.eyebrow), { x: W / 2, y: 232, maxWidth: W - 220, maxHeight: 40, fontSize: 26, minFontSize: 20, fontWeight: 800, maxLines: 1, align: "center", color: "#6EE7B7" });
+      drawFittedText(c4, d.slide4.title, { x: W / 2, y: 300, maxWidth: W - 220, maxHeight: 200, fontSize: 54, minFontSize: 34, fontWeight: 900, lineHeightRatio: 1.32, maxLines: 2, align: "center", color: "#FFFFFF" });
 
-      c4.font = `900 56px ${FONT_KR}`;
-      c4.fillStyle = "#FFFFFF";
-      drawWrapped(c4, d.slide4.title, W / 2, 305, W - 220, 74, 2);
-
-      roundRect(c4, 72, 625, W - 144, 575, 32);
+      roundRect(c4, 72, 608, W - 144, 602, 32);
       c4.fillStyle = "#FFFFFF";
       c4.fill();
       c4.lineWidth = 2.5;
       c4.strokeStyle = "#A7F3D0";
       c4.stroke();
 
-      c4.textAlign = "left";
-      c4.font = `800 30px ${FONT_KR}`;
-      c4.fillStyle = "#064E3B";
-      c4.fillText("🎁  신규 가입 즉시 10,000코인 무료 지급", 124, 695);
-      c4.fillText("🔥  첫 결제(3만 원 이상) 시 50% 추가 보너스", 124, 780);
-      c4.fillText("📞  타로 · 사주 · 신점 24시간 1:1 상담", 124, 865);
+      drawFittedText(c4, "🎁  신규 가입 즉시 10,000코인 무료 지급", { x: 122, y: 695, maxWidth: W - 244, maxHeight: 44, fontSize: 29, minFontSize: 21, fontWeight: 800, maxLines: 1, baseline: "middle", color: "#064E3B" });
+      drawFittedText(c4, "🔥  첫 결제(3만 원 이상) 시 50% 추가 보너스", { x: 122, y: 785, maxWidth: W - 244, maxHeight: 44, fontSize: 29, minFontSize: 21, fontWeight: 800, maxLines: 1, baseline: "middle", color: "#064E3B" });
+      drawFittedText(c4, "📞  타로 · 사주 · 신점 24시간 1:1 상담", { x: 122, y: 875, maxWidth: W - 244, maxHeight: 44, fontSize: 29, minFontSize: 21, fontWeight: 800, maxLines: 1, baseline: "middle", color: "#064E3B" });
 
-      roundRect(c4, 124, 985, W - 248, 114, 57);
+      roundRect(c4, 122, 1020, W - 244, 114, 57);
       c4.fillStyle = "#10B981";
       c4.fill();
-      c4.font = `900 33px ${FONT_KR}`;
-      c4.fillStyle = "#FFFFFF";
-      c4.textAlign = "center";
-      c4.textBaseline = "middle";
-      c4.fillText(d.slide4.ctaButton || "프로필 링크에서 1:1 상담 확인하기 →", W / 2, 1043, W - 280);
+      drawFittedText(c4, d.slide4.ctaButton || "프로필 링크에서 1:1 상담 확인하기 →", { x: W / 2, y: 1077, maxWidth: W - 290, maxHeight: 50, fontSize: 32, minFontSize: 22, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#FFFFFF" });
       c4.restore();
     }
 
@@ -2246,7 +1941,6 @@
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
 
-      // 소프트 로즈·바이올렛 글로우
       const r1 = ctx.createRadialGradient(220, 260, 20, 220, 260, 420);
       r1.addColorStop(0, "rgba(244, 114, 182, 0.22)");
       r1.addColorStop(1, "rgba(244, 114, 182, 0)");
@@ -2271,85 +1965,55 @@
     }
 
     function renderMidnightNote(d) {
-      // Slide 1: 중앙 미니멀 시적 글래스 프레임 + 초승달
       const c1 = document.getElementById("canvas1").getContext("2d");
       c1.clearRect(0, 0, W, H);
       drawMidnightBg(c1, 1);
 
       c1.save();
-      roundRect(c1, 88, 210, W - 176, 920, 40);
+      roundRect(c1, 80, 200, W - 160, 955, 40);
       c1.fillStyle = "rgba(255, 255, 255, 0.07)";
       c1.fill();
       c1.lineWidth = 2;
       c1.strokeStyle = "rgba(244, 114, 182, 0.35)";
       c1.stroke();
 
-      drawCrescent(c1, W / 2, 345, 52, "#F9A8D4", "#24193B");
-      drawStar4(c1, W / 2 + 88, 310, 14, "#FDE68A", 0.9);
+      drawCrescent(c1, W / 2, 330, 50, "#F9A8D4", "#24193B");
+      drawStar4(c1, W / 2 + 88, 295, 14, "#FDE68A", 0.9);
 
-      c1.font = `600 26px ${FONT_KR}`;
-      c1.fillStyle = "#F9A8D4";
-      c1.textAlign = "center";
-      c1.textBaseline = "top";
-      c1.fillText(d.slide1.eyebrow || "새벽 감성 노트", W / 2, 438);
-
-      c1.font = `900 72px ${FONT_KR}`;
-      c1.fillStyle = "#FFFFFF";
-      const th = drawWrapped(c1, d.slide1.title, W / 2, 505, 780, 96, 3);
-
-      c1.font = `400 30px ${FONT_KR}`;
-      c1.fillStyle = "#E2D9F3";
-      drawWrapped(c1, d.slide1.subtitle, W / 2, 540 + th, 740, 46, 3);
-
-      c1.font = `700 25px ${FONT_KR}`;
-      c1.fillStyle = "#F472B6";
-      c1.fillText("조용히 넘겨보기  →", W / 2, 1030);
+      drawFittedText(c1, d.slide1.eyebrow || "새벽 감성 노트", { x: W / 2, y: 420, maxWidth: 780, maxHeight: 40, fontSize: 26, minFontSize: 20, fontWeight: 600, maxLines: 1, align: "center", color: "#F9A8D4" });
+      const t1 = drawFittedText(c1, d.slide1.title, { x: W / 2, y: 482, maxWidth: 800, maxHeight: 280, fontSize: 70, minFontSize: 42, fontWeight: 900, lineHeightRatio: 1.28, maxLines: 3, align: "center", color: "#FFFFFF" });
+      drawFittedText(c1, d.slide1.subtitle, { x: W / 2, y: Math.min(510 + t1.height, 805), maxWidth: 760, maxHeight: 165, fontSize: 29, minFontSize: 21, fontWeight: 400, lineHeightRatio: 1.48, maxLines: 3, align: "center", color: "#E2D9F3" });
+      drawFittedText(c1, "조용히 넘겨보기  →", { x: W / 2, y: 1065, maxWidth: 500, maxHeight: 40, fontSize: 25, minFontSize: 20, fontWeight: 700, maxLines: 1, align: "center", color: "#F472B6" });
       c1.restore();
 
-      // Slide 2: 3단 적층 프로스티드 글래스 인사이트 카드
       const c2 = document.getElementById("canvas2").getContext("2d");
       c2.clearRect(0, 0, W, H);
       drawMidnightBg(c2, 2);
 
       c2.save();
-      c2.font = `900 48px ${FONT_KR}`;
-      c2.fillStyle = "#FFFFFF";
-      c2.textAlign = "center";
-      c2.textBaseline = "top";
-      c2.fillText(d.slide2.title, W / 2, 165, W - 140);
+      drawFittedText(c2, d.slide2.title, { x: W / 2, y: 180, maxWidth: W - 144, maxHeight: 92, fontSize: 46, minFontSize: 28, fontWeight: 900, lineHeightRatio: 1.25, maxLines: 2, align: "center", color: "#FFFFFF" });
 
-      let y2 = 285;
       (d.slide2.items || []).slice(0, 3).forEach((it, i) => {
-        roundRect(c2, 76, y2, W - 152, 275, 30);
+        const y2 = 295 + i * 310;
+        roundRect(c2, 76, y2, W - 152, 282, 30);
         c2.fillStyle = "rgba(255, 255, 255, 0.08)";
         c2.fill();
         c2.lineWidth = 1.8;
         c2.strokeStyle = "rgba(249, 168, 212, 0.32)";
         c2.stroke();
 
-        c2.font = `900 42px ${FONT_KR}`;
-        c2.fillStyle = "rgba(244, 114, 182, 0.7)";
-        c2.textAlign = "left";
-        c2.fillText(`0${i + 1}`, 120, y2 + 34);
-
-        c2.font = `800 34px ${FONT_KR}`;
-        c2.fillStyle = "#FFFFFF";
-        c2.fillText(it.headline, 210, y2 + 40, W - 330);
-
-        c2.font = `400 27px ${FONT_KR}`;
-        c2.fillStyle = "#D8D0EC";
-        drawWrapped(c2, it.desc, 120, y2 + 124, W - 240, 42, 3);
-        y2 += 310;
+        drawFittedText(c2, `0${i + 1}`, { x: 118, y: y2 + 34, maxWidth: 76, maxHeight: 50, fontSize: 40, minFontSize: 28, fontWeight: 900, maxLines: 1, color: "rgba(244, 114, 182, 0.78)" });
+        drawFittedText(c2, it.headline, { x: 206, y: y2 + 38, maxWidth: W - 320, maxHeight: 56, fontSize: 33, minFontSize: 22, fontWeight: 800, maxLines: 1, color: "#FFFFFF" });
+        drawFittedText(c2, it.desc, { x: 118, y: y2 + 114, maxWidth: W - 236, maxHeight: 144, fontSize: 27, minFontSize: 20, fontWeight: 400, lineHeightRatio: 1.48, maxLines: 3, color: "#D8D0EC" });
       });
       c2.restore();
 
-      // Slide 3: 감성 다이어리 인용구 카드 + 글로잉 액센트 라인
       const c3 = document.getElementById("canvas3").getContext("2d");
       c3.clearRect(0, 0, W, H);
       drawMidnightBg(c3, 3);
 
       c3.save();
-      roundRect(c3, 76, 175, W - 152, 1015, 34);
+      roundRect(c3, 76, 180, W - 152, 1025, 34);
       c3.fillStyle = "rgba(255, 255, 255, 0.06)";
       c3.fill();
       c3.lineWidth = 2;
@@ -2357,69 +2021,45 @@
       c3.stroke();
 
       c3.fillStyle = "#F472B6";
-      c3.fillRect(128, 240, 8, 170);
+      c3.fillRect(128, 240, 8, 175);
+      drawFittedText(c3, d.slide3.quote, { x: 164, y: 242, maxWidth: W - 290, maxHeight: 205, fontSize: 42, minFontSize: 28, fontWeight: 800, lineHeightRatio: 1.42, maxLines: 3, color: "#FFFFFF" });
 
-      c3.font = `800 44px ${FONT_KR}`;
-      c3.fillStyle = "#FFFFFF";
-      c3.textAlign = "left";
-      c3.textBaseline = "top";
-      drawWrapped(c3, d.slide3.quote, 164, 244, W - 290, 64, 3);
-
-      let py = 510;
-      (d.slide3.points || []).slice(0, 3).forEach((pt) => {
-        c3.font = `500 30px ${FONT_KR}`;
-        c3.fillStyle = "#E2D9F3";
-        const ph = drawWrapped(c3, `✦  ${pt}`, 128, py, W - 256, 46, 3);
-        py += Math.max(ph + 56, 180);
+      (d.slide3.points || []).slice(0, 3).forEach((pt, idx) => {
+        const py = 505 + idx * 218;
+        drawFittedText(c3, `✦  ${pt}`, { x: 128, y: py, maxWidth: W - 256, maxHeight: 180, fontSize: 29, minFontSize: 21, fontWeight: 500, lineHeightRatio: 1.5, maxLines: 3, color: "#E2D9F3" });
       });
       c3.restore();
 
-      // Slide 4: 소프트 네온 알약 CTA 카드
       const c4 = document.getElementById("canvas4").getContext("2d");
       c4.clearRect(0, 0, W, H);
       drawMidnightBg(c4, 4);
 
       c4.save();
-      c4.font = `700 26px ${FONT_KR}`;
-      c4.fillStyle = "#F9A8D4";
-      c4.textAlign = "center";
-      c4.textBaseline = "top";
-      c4.fillText(sanitizeCtaEyebrow(d.slide4.eyebrow), W / 2, 220);
+      drawFittedText(c4, sanitizeCtaEyebrow(d.slide4.eyebrow), { x: W / 2, y: 205, maxWidth: 880, maxHeight: 40, fontSize: 26, minFontSize: 20, fontWeight: 700, maxLines: 1, align: "center", color: "#F9A8D4" });
+      drawFittedText(c4, d.slide4.title, { x: W / 2, y: 265, maxWidth: 880, maxHeight: 185, fontSize: 56, minFontSize: 34, fontWeight: 900, lineHeightRatio: 1.32, maxLines: 2, align: "center", color: "#FFFFFF" });
 
-      c4.font = `900 58px ${FONT_KR}`;
-      c4.fillStyle = "#FFFFFF";
-      drawWrapped(c4, d.slide4.title, W / 2, 285, 880, 78, 2);
-
-      roundRect(c4, 88, 520, W - 176, 390, 34);
+      roundRect(c4, 84, 495, W - 168, 405, 34);
       c4.fillStyle = "rgba(255, 255, 255, 0.07)";
       c4.fill();
       c4.lineWidth = 1.8;
       c4.strokeStyle = "rgba(244, 114, 182, 0.35)";
       c4.stroke();
 
-      c4.textAlign = "left";
-      c4.font = `800 30px ${FONT_KR}`;
-      c4.fillStyle = "#FFFFFF";
-      c4.fillText("🎁  신규 가입 즉시 10,000코인 무료 지급", 140, 600);
-      c4.fillText("🔥  첫 결제(3만 원 이상) 시 50% 추가 보너스", 140, 695);
-      c4.fillStyle = "#D8D0EC";
-      c4.fillText("📞  24시간 비밀보장 1:1 전화상담", 140, 790);
+      drawFittedText(c4, "🎁  신규 가입 즉시 10,000코인 무료 지급", { x: 136, y: 585, maxWidth: W - 272, maxHeight: 44, fontSize: 29, minFontSize: 21, fontWeight: 800, maxLines: 1, baseline: "middle", color: "#FFFFFF" });
+      drawFittedText(c4, "🔥  첫 결제(3만 원 이상) 시 50% 추가 보너스", { x: 136, y: 695, maxWidth: W - 272, maxHeight: 44, fontSize: 29, minFontSize: 21, fontWeight: 800, maxLines: 1, baseline: "middle", color: "#FFFFFF" });
+      drawFittedText(c4, "📞  24시간 비밀보장 1:1 전화상담", { x: 136, y: 805, maxWidth: W - 272, maxHeight: 44, fontSize: 29, minFontSize: 21, fontWeight: 800, maxLines: 1, baseline: "middle", color: "#D8D0EC" });
 
       const btnGrad = c4.createLinearGradient(100, 0, W - 100, 0);
       btnGrad.addColorStop(0, "#EC4899");
       btnGrad.addColorStop(1, "#8B5CF6");
       c4.shadowColor = "rgba(236, 72, 153, 0.55)";
       c4.shadowBlur = 32;
-      roundRect(c4, 88, 990, W - 176, 116, 58);
+      roundRect(c4, 84, 985, W - 168, 116, 58);
       c4.fillStyle = btnGrad;
       c4.fill();
       c4.shadowBlur = 0;
 
-      c4.font = `900 33px ${FONT_KR}`;
-      c4.fillStyle = "#FFFFFF";
-      c4.textAlign = "center";
-      c4.textBaseline = "middle";
-      c4.fillText(d.slide4.ctaButton || "프로필 링크에서 1:1 상담 확인하기 →", W / 2, 1049, W - 220);
+      drawFittedText(c4, d.slide4.ctaButton || "프로필 링크에서 1:1 상담 확인하기 →", { x: W / 2, y: 1043, maxWidth: W - 220, maxHeight: 50, fontSize: 32, minFontSize: 22, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#FFFFFF" });
       c4.restore();
     }
 
@@ -2440,22 +2080,16 @@
         ctx.closePath();
         ctx.fill();
       }
-      // 중앙 텍스트 배지
-      roundRect(ctx, W / 2 - 285, y + 10, 570, h - 20, 10);
+      roundRect(ctx, W / 2 - 295, y + 10, 590, h - 20, 10);
       ctx.fillStyle = "#111111";
       ctx.fill();
-      ctx.font = `900 28px ${FONT_KR}`;
-      ctx.fillStyle = "#FACC15";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(text, W / 2, y + h / 2 + 1);
+      drawFittedText(ctx, text, { x: W / 2, y: y + h / 2, maxWidth: 550, maxHeight: h - 26, fontSize: 27, minFontSize: 19, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#FACC15" });
       ctx.restore();
     }
 
     function drawHalmakaseBg(ctx, slideNum) {
       ctx.fillStyle = "#111113";
       ctx.fillRect(0, 0, W, H);
-      // 미세 하프톤 도트 느낌
       ctx.save();
       ctx.fillStyle = "rgba(250, 204, 21, 0.06)";
       for (let y = 140; y < H - 100; y += 44) {
@@ -2471,15 +2105,13 @@
     }
 
     function renderHalmakase(d) {
-      // Slide 1: 상단 경고 테이프 + 초대형 만화 말풍선 + 화자 배지 + 붉은 도장
       const c1 = document.getElementById("canvas1").getContext("2d");
       c1.clearRect(0, 0, W, H);
       drawHalmakaseBg(c1, 1);
-      drawCautionTape(c1, 126, 76, d.slide1.eyebrow || "⚠️ 뼈 맞음 주의 · 팩폭 경보");
+      drawCautionTape(c1, 126, 72, d.slide1.eyebrow || "⚠️ 뼈 맞음 주의 · 팩폭 경보");
 
       c1.save();
-      // 초대형 만화 말풍선
-      const bx = 76, by = 265, bw = W - 152, bh = 540;
+      const bx = 76, by = 246, bw = W - 152, bh = 545;
       c1.fillStyle = "#EF2B3A";
       roundRect(c1, bx + 14, by + 14, bw, bh, 36);
       c1.fill();
@@ -2491,10 +2123,9 @@
       c1.strokeStyle = "#111113";
       c1.stroke();
 
-      // 말풍선 꼬리
       c1.beginPath();
       c1.moveTo(220, by + bh - 4);
-      c1.lineTo(175, by + bh + 86);
+      c1.lineTo(175, by + bh + 80);
       c1.lineTo(315, by + bh - 4);
       c1.closePath();
       c1.fillStyle = "#FFFFFF";
@@ -2504,91 +2135,53 @@
       c1.stroke();
       c1.fillRect(216, by + bh - 12, 102, 14);
 
-      c1.font = `900 78px ${FONT_KR}`;
-      c1.fillStyle = "#111113";
-      c1.textAlign = "left";
-      c1.textBaseline = "top";
-      const th = drawWrapped(c1, d.slide1.title, bx + 54, by + 64, bw - 108, 98, 3);
+      const t1 = drawFittedText(c1, d.slide1.title, { x: bx + 52, y: by + 56, maxWidth: bw - 104, maxHeight: 280, fontSize: 74, minFontSize: 42, fontWeight: 900, lineHeightRatio: 1.24, maxLines: 3, color: "#111113" });
+      drawFittedText(c1, d.slide1.subtitle, { x: bx + 52, y: Math.min(by + 84 + t1.height, by + 375), maxWidth: bw - 104, maxHeight: 135, fontSize: 30, minFontSize: 21, fontWeight: 700, lineHeightRatio: 1.4, maxLines: 3, color: "#DC2626" });
 
-      c1.font = `700 31px ${FONT_KR}`;
-      c1.fillStyle = "#DC2626";
-      drawWrapped(c1, d.slide1.subtitle, bx + 54, by + 95 + th, bw - 108, 44, 2);
-
-      // 화자 배지 (👵 팩폭 도사)
-      roundRect(c1, 96, 935, 340, 86, 43);
+      roundRect(c1, 96, 930, 340, 84, 42);
       c1.fillStyle = "#FACC15";
       c1.fill();
-      c1.font = `900 34px ${FONT_KR}`;
-      c1.fillStyle = "#111113";
-      c1.textAlign = "center";
-      c1.textBaseline = "middle";
-      c1.fillText(d.slide1.badge || "👵 팩폭 도사", 266, 979);
-
-      drawRedStamp(c1, W - 150, 978, "팩폭");
-
-      c1.font = `800 28px ${FONT_KR}`;
-      c1.fillStyle = "#FACC15";
-      c1.textAlign = "center";
-      c1.fillText("마음 단단히 먹고 옆으로 넘겨라 →", W / 2, 1155);
+      drawFittedText(c1, d.slide1.badge || "👵 팩폭 도사", { x: 266, y: 972, maxWidth: 300, maxHeight: 46, fontSize: 32, minFontSize: 22, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#111113" });
+      drawRedStamp(c1, W - 150, 972, "팩폭");
+      drawFittedText(c1, "마음 단단히 먹고 옆으로 넘겨라 →", { x: W / 2, y: 1155, maxWidth: 880, maxHeight: 42, fontSize: 28, minFontSize: 21, fontWeight: 800, maxLines: 1, align: "center", color: "#FACC15" });
       c1.restore();
 
-      // Slide 2: 3단 Q&A 팩폭 대화 박스
       const c2 = document.getElementById("canvas2").getContext("2d");
       c2.clearRect(0, 0, W, H);
       drawHalmakaseBg(c2, 2);
 
       c2.save();
-      c2.font = `900 50px ${FONT_KR}`;
-      c2.fillStyle = "#FACC15";
-      c2.textAlign = "left";
-      c2.textBaseline = "top";
-      c2.fillText(d.slide2.title || "팩폭 Q&A", 72, 140, W - 144);
+      drawFittedText(c2, d.slide2.title || "팩폭 Q&A", { x: 72, y: 165, maxWidth: W - 144, maxHeight: 68, fontSize: 48, minFontSize: 28, fontWeight: 900, maxLines: 1, color: "#FACC15" });
 
-      let y2 = 235;
       (d.slide2.items || []).slice(0, 3).forEach((it, idx) => {
-        // 질문 알약
-        roundRect(c2, 72, y2, W - 220, 62, 31);
+        const y2 = 252 + idx * 316;
+        roundRect(c2, 72, y2, W - 200, 60, 30);
         c2.fillStyle = "#27272A";
         c2.fill();
-        c2.font = `700 26px ${FONT_KR}`;
-        c2.fillStyle = "#E4E4E7";
-        c2.textBaseline = "middle";
-        c2.fillText(it.label || `Q${idx + 1}. 질문`, 104, y2 + 32, W - 280);
+        drawFittedText(c2, it.label || `Q${idx + 1}. 질문`, { x: 104, y: y2 + 30, maxWidth: W - 264, maxHeight: 38, fontSize: 25, minFontSize: 19, fontWeight: 700, maxLines: 1, baseline: "middle", color: "#E4E4E7" });
 
-        // 팩폭 답변 말풍선
-        const ay = y2 + 78;
-        roundRect(c2, 110, ay, W - 182, 200, 26);
+        const ay = y2 + 76;
+        roundRect(c2, 110, ay, W - 182, 212, 26);
         c2.fillStyle = "#FFFFFF";
         c2.fill();
         c2.lineWidth = 4;
         c2.strokeStyle = "#FACC15";
         c2.stroke();
 
-        // 붉은 밑줄 강조
         c2.fillStyle = "rgba(239, 43, 58, 0.22)";
-        c2.fillRect(142, ay + 54, W - 280, 20);
+        c2.fillRect(142, ay + 54, W - 280, 18);
 
-        c2.textBaseline = "top";
-        c2.font = `900 34px ${FONT_KR}`;
-        c2.fillStyle = "#111113";
-        c2.fillText(it.headline, 146, ay + 28, W - 250);
-
-        c2.font = `600 26px ${FONT_KR}`;
-        c2.fillStyle = "#3F3F46";
-        drawWrapped(c2, it.desc, 146, ay + 90, W - 250, 38, 2);
-
-        y2 += 322;
+        drawFittedText(c2, it.headline, { x: 146, y: ay + 28, maxWidth: W - 254, maxHeight: 46, fontSize: 33, minFontSize: 22, fontWeight: 900, maxLines: 1, color: "#111113" });
+        drawFittedText(c2, it.desc, { x: 146, y: ay + 88, maxWidth: W - 254, maxHeight: 102, fontSize: 25, minFontSize: 19, fontWeight: 600, lineHeightRatio: 1.4, maxLines: 3, color: "#3F3F46" });
       });
       c2.restore();
 
-      // Slide 3: 노란 부적 스타일 "딱 한 마디 처방" + 3가지 ❌ 절대 하지 마라
       const c3 = document.getElementById("canvas3").getContext("2d");
       c3.clearRect(0, 0, W, H);
       drawHalmakaseBg(c3, 3);
 
       c3.save();
-      // 부적 박스
-      roundRect(c3, 72, 140, W - 144, 330, 20);
+      roundRect(c3, 72, 165, W - 144, 320, 20);
       c3.fillStyle = "#FACC15";
       c3.fill();
       c3.lineWidth = 5;
@@ -2596,90 +2189,56 @@
       c3.stroke();
       c3.strokeStyle = "rgba(220,38,38,0.45)";
       c3.lineWidth = 2;
-      c3.strokeRect(88, 156, W - 176, 298);
+      c3.strokeRect(88, 181, W - 176, 288);
 
-      c3.font = `900 28px ${FONT_KR}`;
-      c3.fillStyle = "#DC2626";
-      c3.textAlign = "center";
-      c3.textBaseline = "top";
-      c3.fillText(`📜  ${d.slide3.title || "딱 한 마디 처방"}`, W / 2, 184);
+      drawFittedText(c3, `📜  ${d.slide3.title || "딱 한 마디 처방"}`, { x: W / 2, y: 204, maxWidth: W - 220, maxHeight: 42, fontSize: 28, minFontSize: 20, fontWeight: 900, maxLines: 1, align: "center", color: "#DC2626" });
+      drawFittedText(c3, d.slide3.quote, { x: W / 2, y: 264, maxWidth: W - 230, maxHeight: 185, fontSize: 42, minFontSize: 26, fontWeight: 900, lineHeightRatio: 1.38, maxLines: 3, align: "center", color: "#111113" });
 
-      c3.font = `900 44px ${FONT_KR}`;
-      c3.fillStyle = "#111113";
-      drawWrapped(c3, d.slide3.quote, W / 2, 248, W - 230, 62, 3);
+      drawFittedText(c3, "❌ 오늘부터 절대 하지 마라 3가지", { x: 76, y: 520, maxWidth: W - 152, maxHeight: 46, fontSize: 32, minFontSize: 24, fontWeight: 900, maxLines: 1, color: "#EF4444" });
 
-      // 3가지 절대 금지 규칙
-      c3.textAlign = "left";
-      c3.font = `900 32px ${FONT_KR}`;
-      c3.fillStyle = "#EF4444";
-      c3.fillText("❌ 오늘부터 절대 하지 마라 3가지", 76, 520);
-
-      let py = 588;
       (d.slide3.points || []).slice(0, 3).forEach((pt, idx) => {
-        roundRect(c3, 72, py, W - 144, 178, 20);
+        const py = 588 + idx * 208;
+        roundRect(c3, 72, py, W - 144, 184, 20);
         c3.fillStyle = "#1E1E22";
         c3.fill();
         c3.lineWidth = 2.5;
         c3.strokeStyle = "#EF4444";
         c3.stroke();
 
-        c3.font = `900 38px ${FONT_KR}`;
-        c3.fillStyle = "#EF4444";
-        c3.fillText("✕", 108, py + 62);
-
-        c3.font = `800 30px ${FONT_KR}`;
-        c3.fillStyle = "#FFFFFF";
-        drawWrapped(c3, pt, 168, py + 48, W - 270, 42, 2);
-        py += 206;
+        drawFittedText(c3, "✕", { x: 118, y: py + 92, maxWidth: 48, maxHeight: 48, fontSize: 38, minFontSize: 28, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#EF4444" });
+        drawFittedText(c3, pt, { x: 168, y: py + 92, maxWidth: W - 270, maxHeight: 136, fontSize: 29, minFontSize: 20, fontWeight: 800, lineHeightRatio: 1.4, maxLines: 3, baseline: "middle", color: "#FFFFFF" });
       });
       c3.restore();
 
-      // Slide 4: 고대비 크림슨/블랙/옐로우 반전 CTA
       const c4 = document.getElementById("canvas4").getContext("2d");
       c4.clearRect(0, 0, W, H);
       c4.fillStyle = "#B91C1C";
       c4.fillRect(0, 0, W, H);
-      drawBrandLogo(ctx4Safe(c4), true, 72, 46, 240, 48);
+      drawBrandLogo(c4, true, 72, 46, 240, 48);
       drawCautionTape(c4, 126, 72, sanitizeCtaEyebrow(d.slide4.eyebrow));
 
       c4.save();
-      c4.font = `900 66px ${FONT_KR}`;
-      c4.fillStyle = "#FFFFFF";
-      c4.textAlign = "center";
-      c4.textBaseline = "top";
-      drawWrapped(c4, d.slide4.title || "더 혼나기 전에\n진짜 내 사주 까봐라!", W / 2, 260, 900, 86, 2);
+      drawFittedText(c4, d.slide4.title || "더 혼나기 전에\n진짜 내 사주 까봐라!", { x: W / 2, y: 245, maxWidth: 900, maxHeight: 200, fontSize: 64, minFontSize: 38, fontWeight: 900, lineHeightRatio: 1.3, maxLines: 2, align: "center", color: "#FFFFFF" });
 
-      roundRect(c4, 76, 500, W - 152, 410, 28);
+      roundRect(c4, 76, 485, W - 152, 420, 28);
       c4.fillStyle = "#111113";
       c4.fill();
       c4.lineWidth = 4;
       c4.strokeStyle = "#FACC15";
       c4.stroke();
 
-      c4.textAlign = "left";
-      c4.font = `900 32px ${FONT_KR}`;
-      c4.fillStyle = "#FACC15";
-      c4.fillText("🎁  신규 가입 즉시 10,000코인 무료 지급", 124, 580);
-      c4.fillStyle = "#FFFFFF";
-      c4.fillText("🔥  첫 결제(3만 원 이상) 시 50% 추가 보너스", 124, 675);
-      c4.fillStyle = "#D4D4D8";
-      c4.font = `700 28px ${FONT_KR}`;
-      c4.fillText("📞  24시간 실시간 1:1 신점 · 사주 · 타로", 124, 775);
+      drawFittedText(c4, "🎁  신규 가입 즉시 10,000코인 무료 지급", { x: 124, y: 580, maxWidth: W - 248, maxHeight: 46, fontSize: 31, minFontSize: 21, fontWeight: 900, maxLines: 1, baseline: "middle", color: "#FACC15" });
+      drawFittedText(c4, "🔥  첫 결제(3만 원 이상) 시 50% 추가 보너스", { x: 124, y: 690, maxWidth: W - 248, maxHeight: 46, fontSize: 31, minFontSize: 21, fontWeight: 900, maxLines: 1, baseline: "middle", color: "#FFFFFF" });
+      drawFittedText(c4, "📞  24시간 실시간 1:1 신점 · 사주 · 타로", { x: 124, y: 800, maxWidth: W - 248, maxHeight: 46, fontSize: 28, minFontSize: 20, fontWeight: 700, maxLines: 1, baseline: "middle", color: "#D4D4D8" });
 
-      roundRect(c4, 76, 990, W - 152, 118, 24);
+      roundRect(c4, 76, 985, W - 152, 118, 24);
       c4.fillStyle = "#FACC15";
       c4.fill();
-      c4.font = `900 36px ${FONT_KR}`;
-      c4.fillStyle = "#111113";
-      c4.textAlign = "center";
-      c4.textBaseline = "middle";
-      c4.fillText(d.slide4.ctaButton || "프로필 링크에서 1:1 팩폭 상담받기 →", W / 2, 1050, W - 200);
+      drawFittedText(c4, d.slide4.ctaButton || "프로필 링크에서 1:1 팩폭 상담받기 →", { x: W / 2, y: 1044, maxWidth: W - 200, maxHeight: 54, fontSize: 35, minFontSize: 22, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#111113" });
 
       drawFooter(c4, true, "#FACC15", "rgba(255,255,255,0.3)", 4);
       c4.restore();
     }
-
-    function ctx4Safe(c) { return c; }
 
     // =========================================================================
     // 8-13C. [CONCEPT 8] 사주 도감·테스트형 (팔자냥 바이럴 스타일)
@@ -2692,7 +2251,6 @@
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
 
-      // 귀여운 파스텔 도트 그리드
       ctx.save();
       ctx.fillStyle = "rgba(139, 92, 246, 0.14)";
       for (let y = 130; y < H - 110; y += 52) {
@@ -2709,71 +2267,20 @@
       roundRect(ctx, W - 210, 54, 138, 44, 22);
       ctx.fillStyle = "#FFFFFF";
       ctx.fill();
-      ctx.font = `800 22px ${FONT_KR}`;
-      ctx.fillStyle = "#7C3AED";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(`TEST 0${slideNum}`, W - 141, 77);
+      drawFittedText(ctx, `TEST 0${slideNum}`, { x: W - 141, y: 76, maxWidth: 120, maxHeight: 34, fontSize: 22, minFontSize: 18, fontWeight: 800, maxLines: 1, align: "center", baseline: "middle", color: "#7C3AED" });
       ctx.restore();
       drawFooter(ctx, false, "#8B5CF6", "#DDD6FE", slideNum);
     }
 
-    function drawCuteCatEmblem(ctx, cx, cy, r) {
-      ctx.save();
-      // 배경 원
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = "#FEF08A";
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "#1E1B4B";
-      ctx.stroke();
-
-      // 고양이 귀
-      ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath();
-      ctx.moveTo(cx - 56, cy - 22); ctx.lineTo(cx - 46, cy - 78); ctx.lineTo(cx - 10, cy - 48);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(cx + 56, cy - 22); ctx.lineTo(cx + 46, cy - 78); ctx.lineTo(cx + 10, cy - 48);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      // 고양이 얼굴
-      ctx.beginPath();
-      ctx.arc(cx, cy + 4, 62, 0, Math.PI * 2);
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fill();
-      ctx.stroke();
-
-      // 눈 & 볼터치
-      ctx.fillStyle = "#1E1B4B";
-      ctx.beginPath(); ctx.arc(cx - 22, cy - 4, 6.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(cx + 22, cy - 4, 6.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#F472B6";
-      ctx.beginPath(); ctx.arc(cx - 34, cy + 12, 9, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(cx + 34, cy + 12, 9, 0, Math.PI * 2); ctx.fill();
-
-      // 이마 별
-      drawStar4(ctx, cx, cy - 30, 11, "#8B5CF6", 1);
-      ctx.restore();
-    }
-
     function renderPalzzaTest(d) {
-      // Slide 1: 해시태그 + 중앙 폴라로이드/트레이딩 카드 프레임 + 캐릭터 엠블럼
       const c1 = document.getElementById("canvas1").getContext("2d");
       c1.clearRect(0, 0, W, H);
       drawPalzzaBg(c1, 1);
 
       c1.save();
-      c1.font = `800 28px ${FONT_KR}`;
-      c1.fillStyle = "#7C3AED";
-      c1.textAlign = "center";
-      c1.textBaseline = "top";
-      c1.fillText(d.slide1.eyebrow || "#사주유형테스트  #친구태그", W / 2, 152);
+      drawFittedText(c1, d.slide1.eyebrow || "#사주유형테스트  #친구태그", { x: W / 2, y: 162, maxWidth: 900, maxHeight: 42, fontSize: 27, minFontSize: 20, fontWeight: 800, maxLines: 1, align: "center", color: "#7C3AED" });
 
-      // 폴라로이드 / 트레이딩 카드 프레임
-      const fx = 104, fy = 216, fw = W - 208, fh = 890;
+      const fx = 100, fy = 220, fw = W - 200, fh = 890;
       c1.fillStyle = "rgba(124, 58, 237, 0.14)";
       roundRect(c1, fx + 14, fy + 14, fw, fh, 36);
       c1.fill();
@@ -2785,49 +2292,31 @@
       c1.strokeStyle = "#1E1B4B";
       c1.stroke();
 
-      // 내부 일러스트 영역
-      roundRect(c1, fx + 36, fy + 36, fw - 72, 360, 26);
+      roundRect(c1, fx + 36, fy + 36, fw - 72, 345, 26);
       c1.fillStyle = "#F5F3FF";
       c1.fill();
-      drawCuteCatEmblem(c1, W / 2, fy + 216, 115);
+      drawCuteCatEmblem(c1, W / 2, fy + 208, 112);
 
-      // 배지
-      roundRect(c1, W / 2 - 140, fy + 426, 280, 50, 25);
+      roundRect(c1, W / 2 - 145, fy + 408, 290, 50, 25);
       c1.fillStyle = "#A78BFA";
       c1.fill();
-      c1.font = `800 24px ${FONT_KR}`;
-      c1.fillStyle = "#FFFFFF";
-      c1.textBaseline = "middle";
-      c1.fillText(d.slide1.badge || "2027 사주 도감", W / 2, fy + 452);
+      drawFittedText(c1, d.slide1.badge || "2027 사주 도감", { x: W / 2, y: fy + 433, maxWidth: 260, maxHeight: 36, fontSize: 24, minFontSize: 18, fontWeight: 800, maxLines: 1, align: "center", baseline: "middle", color: "#FFFFFF" });
 
-      c1.textBaseline = "top";
-      c1.font = `900 66px ${FONT_KR}`;
-      c1.fillStyle = "#1E1B4B";
-      const th = drawWrapped(c1, d.slide1.title, W / 2, fy + 506, fw - 100, 84, 3);
+      const t1 = drawFittedText(c1, d.slide1.title, { x: W / 2, y: fy + 486, maxWidth: fw - 96, maxHeight: 225, fontSize: 62, minFontSize: 38, fontWeight: 900, lineHeightRatio: 1.26, maxLines: 3, align: "center", color: "#1E1B4B" });
+      drawFittedText(c1, d.slide1.subtitle, { x: W / 2, y: Math.min(fy + 514 + t1.height, fy + 748), maxWidth: fw - 104, maxHeight: 105, fontSize: 27, minFontSize: 20, fontWeight: 600, lineHeightRatio: 1.4, maxLines: 2, align: "center", color: "#6D28D9" });
 
-      c1.font = `600 28px ${FONT_KR}`;
-      c1.fillStyle = "#6D28D9";
-      drawWrapped(c1, d.slide1.subtitle, W / 2, fy + 536 + th, fw - 110, 42, 2);
-
-      c1.font = `800 28px ${FONT_KR}`;
-      c1.fillStyle = "#1E1B4B";
-      c1.fillText("저장하고 친구랑 비교하기 👇", W / 2, 1155);
+      drawFittedText(c1, "저장하고 친구랑 비교하기 👇", { x: W / 2, y: 1158, maxWidth: 800, maxHeight: 42, fontSize: 28, minFontSize: 21, fontWeight: 800, maxLines: 1, align: "center", color: "#1E1B4B" });
       c1.restore();
 
-      // Slide 2: 2x2 캐릭터 도감 카드 (TYPE A~D)
       const c2 = document.getElementById("canvas2").getContext("2d");
       c2.clearRect(0, 0, W, H);
       drawPalzzaBg(c2, 2);
 
       c2.save();
-      c2.font = `900 48px ${FONT_KR}`;
-      c2.fillStyle = "#1E1B4B";
-      c2.textAlign = "center";
-      c2.textBaseline = "top";
-      c2.fillText(d.slide2.title || "사주 캐릭터 도감", W / 2, 152, W - 140);
+      drawFittedText(c2, d.slide2.title || "사주 캐릭터 도감", { x: W / 2, y: 170, maxWidth: W - 144, maxHeight: 70, fontSize: 46, minFontSize: 28, fontWeight: 900, maxLines: 1, align: "center", color: "#1E1B4B" });
 
       const tagCols = ["#F59E0B", "#EC4899", "#8B5CF6", "#10B981"];
-      const startY = 250, gap = 26, cw = (W - 144 - gap) / 2, ch = 445;
+      const startY = 262, gap = 24, cw = (W - 144 - gap) / 2, ch = 455;
       (d.slide2.items || []).slice(0, 4).forEach((it, i) => {
         const col = i % 2, row = Math.floor(i / 2);
         const x = 72 + col * (cw + gap), y = startY + row * (ch + gap);
@@ -2839,40 +2328,24 @@
         c2.strokeStyle = "#1E1B4B";
         c2.stroke();
 
-        roundRect(c2, x + 24, y + 24, 148, 46, 23);
+        roundRect(c2, x + 24, y + 24, 152, 46, 23);
         c2.fillStyle = tagCols[i];
         c2.fill();
-        c2.font = `900 22px ${FONT_KR}`;
-        c2.fillStyle = "#FFFFFF";
-        c2.textAlign = "center";
-        c2.textBaseline = "middle";
-        c2.fillText(it.label || `TYPE ${["A","B","C","D"][i]}`, x + 98, y + 48);
+        drawFittedText(c2, it.label || `TYPE ${["A","B","C","D"][i]}`, { x: x + 100, y: y + 47, maxWidth: 136, maxHeight: 32, fontSize: 22, minFontSize: 16, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#FFFFFF" });
 
-        c2.textAlign = "left";
-        c2.textBaseline = "top";
-        c2.font = `900 34px ${FONT_KR}`;
-        c2.fillStyle = "#1E1B4B";
-        const hh = drawWrapped(c2, it.headline, x + 28, y + 98, cw - 56, 46, 2);
-
-        c2.font = `600 25px ${FONT_KR}`;
-        c2.fillStyle = "#4B5563";
-        drawWrapped(c2, it.desc, x + 28, y + 120 + hh, cw - 56, 38, 4);
+        const hh = drawFittedText(c2, it.headline, { x: x + 28, y: y + 94, maxWidth: cw - 56, maxHeight: 105, fontSize: 33, minFontSize: 22, fontWeight: 900, lineHeightRatio: 1.32, maxLines: 2, color: "#1E1B4B" });
+        drawFittedText(c2, it.desc, { x: x + 28, y: y + 114 + hh.height, maxWidth: cw - 56, maxHeight: ch - (140 + hh.height), fontSize: 24, minFontSize: 19, fontWeight: 600, lineHeightRatio: 1.45, maxLines: 4, color: "#4B5563" });
       });
       c2.restore();
 
-      // Slide 3: 2027 사주 스탯(능력치) 바 4개 + 찰떡/환장 궁합 박스
       const c3 = document.getElementById("canvas3").getContext("2d");
       c3.clearRect(0, 0, W, H);
       drawPalzzaBg(c3, 3);
 
       c3.save();
-      c3.font = `900 48px ${FONT_KR}`;
-      c3.fillStyle = "#1E1B4B";
-      c3.textAlign = "center";
-      c3.textBaseline = "top";
-      c3.fillText(d.slide3.title || "2027 사주 스탯 분석", W / 2, 152, W - 140);
+      drawFittedText(c3, d.slide3.title || "2027 사주 스탯 분석", { x: W / 2, y: 170, maxWidth: W - 144, maxHeight: 70, fontSize: 46, minFontSize: 28, fontWeight: 900, maxLines: 1, align: "center", color: "#1E1B4B" });
 
-      roundRect(c3, 72, 245, W - 144, 610, 30);
+      roundRect(c3, 72, 260, W - 144, 590, 30);
       c3.fillStyle = "#FFFFFF";
       c3.fill();
       c3.lineWidth = 3;
@@ -2896,96 +2369,100 @@
       });
 
       stats.forEach((st, i) => {
-        const sy = 295 + i * 136;
-        c3.textAlign = "left";
-        c3.textBaseline = "top";
-        c3.font = `900 30px ${FONT_KR}`;
-        c3.fillStyle = "#1E1B4B";
-        c3.fillText(st.name, 120, sy);
-
-        c3.textAlign = "right";
-        c3.fillStyle = st.col;
-        c3.fillText(`${st.pct}%`, W - 120, sy);
+        const sy = 304 + i * 134;
+        drawFittedText(c3, st.name, { x: 120, y: sy, maxWidth: 460, maxHeight: 40, fontSize: 29, minFontSize: 22, fontWeight: 900, maxLines: 1, color: "#1E1B4B" });
+        drawFittedText(c3, `${st.pct}%`, { x: W - 120, y: sy, maxWidth: 160, maxHeight: 40, fontSize: 29, minFontSize: 22, fontWeight: 900, maxLines: 1, align: "right", color: st.col });
 
         const barW = W - 240;
-        roundRect(c3, 120, sy + 48, barW, 40, 20);
+        roundRect(c3, 120, sy + 46, barW, 38, 19);
         c3.fillStyle = "#F3F4F6";
         c3.fill();
-
-        roundRect(c3, 120, sy + 48, (barW * st.pct) / 100, 40, 20);
+        roundRect(c3, 120, sy + 46, (barW * st.pct) / 100, 38, 19);
         c3.fillStyle = st.col;
         c3.fill();
       });
 
-      // 찰떡궁합 / 환장궁합 박스
-      roundRect(c3, 72, 895, W - 144, 280, 28);
+      roundRect(c3, 72, 885, W - 144, 315, 28);
       c3.fillStyle = "#1E1B4B";
       c3.fill();
-      c3.font = `800 26px ${FONT_KR}`;
-      c3.fillStyle = "#FDE047";
-      c3.textAlign = "left";
-      c3.fillText("💞 2027 찰떡궁합 & 환장궁합", 118, 940);
-
-      c3.font = `700 32px ${FONT_KR}`;
-      c3.fillStyle = "#FFFFFF";
-      drawWrapped(c3, d.slide3.quote, 118, 998, W - 236, 48, 3);
+      drawFittedText(c3, "💞 2027 찰떡궁합 & 환장궁합", { x: 118, y: 928, maxWidth: W - 236, maxHeight: 40, fontSize: 26, minFontSize: 20, fontWeight: 800, maxLines: 1, color: "#FDE047" });
+      drawFittedText(c3, d.slide3.quote, { x: 118, y: 984, maxWidth: W - 236, maxHeight: 180, fontSize: 31, minFontSize: 21, fontWeight: 700, lineHeightRatio: 1.45, maxLines: 3, color: "#FFFFFF" });
       c3.restore();
 
-      // Slide 4: 파스텔 트레이딩 티켓 CTA
       const c4 = document.getElementById("canvas4").getContext("2d");
       c4.clearRect(0, 0, W, H);
       drawPalzzaBg(c4, 4);
 
       c4.save();
-      roundRect(c4, 80, 175, W - 160, 1005, 36);
+      roundRect(c4, 80, 180, W - 160, 1025, 36);
       c4.fillStyle = "#FFFFFF";
       c4.fill();
       c4.lineWidth = 4;
       c4.strokeStyle = "#1E1B4B";
       c4.stroke();
 
-      roundRect(c4, 80, 175, W - 160, 110, 32);
+      roundRect(c4, 80, 180, W - 160, 110, 32);
       c4.fillStyle = "#8B5CF6";
       c4.fill();
-      c4.fillRect(80, 255, W - 160, 30);
+      c4.fillRect(80, 260, W - 160, 30);
 
-      c4.font = `900 28px ${FONT_KR}`;
-      c4.fillStyle = "#FFFFFF";
-      c4.textAlign = "center";
-      c4.textBaseline = "middle";
-      c4.fillText(sanitizeCtaEyebrow(d.slide4.eyebrow), W / 2, 232);
-
-      c4.font = `900 56px ${FONT_KR}`;
-      c4.fillStyle = "#1E1B4B";
-      c4.textBaseline = "top";
-      drawWrapped(c4, d.slide4.title || "내 진짜 사주 도감 열기", W / 2, 336, W - 240, 74, 2);
+      drawFittedText(c4, sanitizeCtaEyebrow(d.slide4.eyebrow), { x: W / 2, y: 235, maxWidth: W - 220, maxHeight: 44, fontSize: 28, minFontSize: 20, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#FFFFFF" });
+      drawFittedText(c4, d.slide4.title || "내 진짜 사주 도감 열기", { x: W / 2, y: 334, maxWidth: W - 240, maxHeight: 175, fontSize: 54, minFontSize: 34, fontWeight: 900, lineHeightRatio: 1.32, maxLines: 2, align: "center", color: "#1E1B4B" });
 
       const bens = [
         "🎁  신규 가입 즉시 10,000코인 무료 지급",
         "🔥  첫 결제(3만 원 이상) 시 50% 추가 보너스",
         "📞  타로 · 사주 · 신점 24시간 1:1 상담"
       ];
-      c4.textAlign = "left";
       bens.forEach((b, i) => {
         const y = 550 + i * 130;
         roundRect(c4, 128, y, W - 256, 102, 22);
         c4.fillStyle = "#F5F3FF";
         c4.fill();
-        c4.font = `800 28px ${FONT_KR}`;
-        c4.fillStyle = "#1E1B4B";
-        c4.textBaseline = "middle";
-        c4.fillText(b, 160, y + 52, W - 320);
+        drawFittedText(c4, b, { x: 160, y: y + 51, maxWidth: W - 320, maxHeight: 44, fontSize: 28, minFontSize: 20, fontWeight: 800, maxLines: 1, baseline: "middle", color: "#1E1B4B" });
       });
 
-      roundRect(c4, 128, 1000, W - 256, 114, 57);
+      roundRect(c4, 128, 1015, W - 256, 114, 57);
       c4.fillStyle = "#1E1B4B";
       c4.fill();
-      c4.font = `900 33px ${FONT_KR}`;
-      c4.fillStyle = "#FDE047";
-      c4.textAlign = "center";
-      c4.textBaseline = "middle";
-      c4.fillText(d.slide4.ctaButton || "프로필 링크에서 내 사주 도감 열기 →", W / 2, 1058, W - 300);
+      drawFittedText(c4, d.slide4.ctaButton || "프로필 링크에서 내 사주 도감 열기 →", { x: W / 2, y: 1072, maxWidth: W - 300, maxHeight: 50, fontSize: 32, minFontSize: 22, fontWeight: 900, maxLines: 1, align: "center", baseline: "middle", color: "#FDE047" });
       c4.restore();
+    }
+
+    function drawCuteCatEmblem(ctx, cx, cy, r) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = "#FEF08A";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#1E1B4B";
+      ctx.stroke();
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.moveTo(cx - 56, cy - 22); ctx.lineTo(cx - 46, cy - 78); ctx.lineTo(cx - 10, cy - 48);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(cx + 56, cy - 22); ctx.lineTo(cx + 46, cy - 78); ctx.lineTo(cx + 10, cy - 48);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy + 4, 62, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#1E1B4B";
+      ctx.beginPath(); ctx.arc(cx - 22, cy - 4, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 22, cy - 4, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#F472B6";
+      ctx.beginPath(); ctx.arc(cx - 34, cy + 12, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 34, cy + 12, 9, 0, Math.PI * 2); ctx.fill();
+
+      drawStar4(ctx, cx, cy - 30, 11, "#8B5CF6", 1);
+      ctx.restore();
     }
 
     // =========================================================================
@@ -3423,6 +2900,9 @@ ${toneRule}
         try { await document.fonts.ready; } catch (_) {}
       }
       renderAllCanvases();
+      // 웹폰트 지연 로딩 시 글자 폭 재계산용 안전 재렌더링
+      setTimeout(renderAllCanvases, 600);
+      setTimeout(renderAllCanvases, 1600);
     });
   </script>
 </body>
