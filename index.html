@@ -139,11 +139,10 @@
       <!-- 인기 바이럴 주제 원클릭 칩 -->
       <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
         <span class="text-zinc-500 font-semibold mr-1">🔥 인기 주제:</span>
-        <button type="button" class="topic-chip px-2.5 py-1 rounded-full bg-zinc-800/80 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-200 border border-white/10 transition cursor-pointer">전 남친 연락 올까?</button>
-        <button type="button" class="topic-chip px-2.5 py-1 rounded-full bg-zinc-800/80 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-200 border border-white/10 transition cursor-pointer">2027 대운 터지는 띠</button>
-        <button type="button" class="topic-chip px-2.5 py-1 rounded-full bg-zinc-800/80 hover:bg-amber-500/20 text-zinc-300 hover:text-amber-200 border border-white/10 transition cursor-pointer">연애운 막힌 사람 팩폭</button>
-        <button type="button" class="topic-chip px-2.5 py-1 rounded-full bg-zinc-800/80 hover:bg-emerald-500/20 text-zinc-300 hover:text-emerald-200 border border-white/10 transition cursor-pointer">내 사주 캐릭터 유형 테스트</button>
-        <button type="button" class="topic-chip px-2.5 py-1 rounded-full bg-zinc-800/80 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-200 border border-white/10 transition cursor-pointer">재물운 새는 습관 3가지</button>
+        <div id="topicChipsContainer" class="flex flex-wrap items-center gap-1.5"></div>
+        <button id="btnRefreshTopics" type="button" class="px-2.5 py-1 rounded-full bg-zinc-900 hover:bg-zinc-700 text-amber-300 border border-amber-500/30 font-bold transition cursor-pointer">
+          🔄 다른 주제
+        </button>
       </div>
 
       <!-- 로딩 / 상태 배너 -->
@@ -341,8 +340,9 @@
         <div>
           <label class="block text-xs font-semibold text-zinc-400 mb-1">AI 모델 선택</label>
           <select id="apiModelSelect" class="w-full px-3 py-2.5 rounded-xl bg-[#0e1017] border border-white/15 text-sm text-white outline-none focus:border-rose-400">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (추천 · 빠르고 자연스러움)</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash (안정적)</option>
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview (추천 · 최신 고속)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (안정적)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash (구버전 호환)</option>
           </select>
         </div>
 
@@ -376,21 +376,21 @@
     const STORAGE_MODEL_KEY = "moun_studio_gemini_model_v5";
 
     // =========================================================================
-    // 8-1. 8종 완전 독립 인스타 레이아웃 컨셉 정의
+    // 8-1. 8가지 독립 인스타 레이아웃 컨셉 정의 (CONCEPTS)
     // =========================================================================
     const CONCEPTS = [
       { id: "magazine", name: "매거진 화보형", desc: "포스텔러 감성 · 아치 표지 · 2×2 그리드 · 쿠폰 티켓", swatch: ["#FAF6F0", "#E85D4A"] },
-      { id: "tarot", name: "골라보는 타로형", desc: "미드나잇 별자리 · 부채꼴 타로 · 1~4번 가로 리딩", swatch: ["#150F2B", "#E6C27A"] },
-      { id: "kakao_review", name: "카톡 찐후기형", desc: "잠금화면 알림 · 카톡 말풍선 · 형광펜 별점 메모", swatch: ["#BACEE0", "#FEE500"] },
-      { id: "shinjeom_ox", name: "신점 팩트폭격형", desc: "먹지 세로쓰기 · 붉은 낙관 · 좌우 O/X · TOP3 랭킹", swatch: ["#151416", "#D9383A"] },
+      { id: "tarot", name: "골라보는 타로형", desc: "미드나잇 별자리 · 부채꼴 타로 · 골든 액션 스텝", swatch: ["#110B22", "#E6C27A"] },
+      { id: "kakao_review", name: "카톡 찐후기형", desc: "잠금화면 알림 · 리얼 카톡 말풍선 · 형광펜 메모", swatch: ["#BACEE0", "#FEE500"] },
+      { id: "shinjeom_ox", name: "신점 팩트폭격형", desc: "먹지·세로쓰기·낙관 · 좌우 O/X 분할 · TOP 3 랭킹", swatch: ["#151416", "#D9383A"] },
       { id: "checklist", name: "자가진단 체크형", desc: "파스텔 민트 줄노트 · 5항목 체크 · 점수별 처방전", swatch: ["#F3FBF7", "#10B981"] },
-      { id: "midnight_note", name: "새벽 감성 노트형", desc: "로즈 글로우 · 글래스모피즘 · 심야 다이어리", swatch: ["#1E1636", "#F472B6"] },
-      { id: "halmakase", name: "👵 팩폭 할매형", desc: "할마카세 무드 · 경고 테이프 · 반말 팩폭 Q&A · 부적", swatch: ["#111113", "#FACC15"] },
-      { id: "palzza_test", name: "🐱 사주 도감형", desc: "팔자냥 무드 · 포토카드 표지 · TYPE 도감 · 스탯 바", swatch: ["#F3E8FF", "#8B5CF6"] }
+      { id: "midnight_note", name: "새벽 감성 노트형", desc: "로즈·바이올렛 글로우 · 초승달 글래스모피즘", swatch: ["#1E1636", "#F472B6"] },
+      { id: "halmakase", name: "👵 팩폭 할매·도사형", desc: "할마카세 무드 · 경고 띠지 · 반말 Q&A · 부적 처방전", swatch: ["#111113", "#FACC15"] },
+      { id: "palzza_test", name: "🐱 사주 도감·테스트형", desc: "팔자냥 무드 · 포토카드 · 캐릭터 도감 · 스탯 그래프", swatch: ["#F3E8FF", "#8B5CF6"] }
     ];
 
     // =========================================================================
-    // 8-2. 토스트 알림 유틸
+    // 8-2. 토스트 알림 & 로고 상태 배지 유틸
     // =========================================================================
     let toastTimer = null;
     function showToast(msg, type = "info") {
@@ -403,25 +403,89 @@
         info: "bg-zinc-900/95 text-zinc-100 border-white/15"
       };
       el.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold shadow-2xl border max-w-[92vw] text-center ${styles[type] || styles.info}`;
+      el.classList.remove("hidden");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
     }
 
+    function updateLogoBadge() {
+      const badge = document.getElementById("logoStatusBadge");
+      const resetBtn = document.getElementById("btnResetLogo");
+      if (!badge || !resetBtn) return;
+      if (state.logoSource === "upload") {
+        badge.textContent = "로고: 업로드 적용됨";
+        badge.className = "hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold border border-emerald-500/30";
+        resetBtn.classList.remove("hidden");
+      } else if (state.logoSource === "auto") {
+        badge.textContent = "로고: ./logo.png 자동 적용";
+        badge.className = "hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-300 text-[11px] font-semibold border border-amber-500/30";
+        resetBtn.classList.add("hidden");
+      } else {
+        badge.textContent = "로고: 기본 텍스트";
+        badge.className = "hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-zinc-900 text-zinc-400 text-[11px] font-semibold border border-white/10";
+        resetBtn.classList.add("hidden");
+      }
+    }
+
     // =========================================================================
-    // 8-3. 카테고리별 기본 주제 & 캡션 생성기
+    // 8-3. 카테고리별 인기 주제 풀 & 동적 칩 렌더링
     // =========================================================================
     const DEFAULT_TOPICS = {
-      random: ["2027년 대운 터지는 띠 TOP 3", "전 남친 연락 올까? 속마음 타로", "연애운 막힌 사람 특징 팩폭", "내 사주 캐릭터 유형 테스트"],
-      tarot: ["전 남친 연락 올까? 속마음 타로", "그 사람이 나한테 숨기는 진짜 마음", "이번 달 나에게 다가올 새로운 인연"],
-      saju: ["2027년 정미년 대운 터지는 띠 TOP 3", "내 사주에 숨어있는 재물운 터지는 시기", "2027년 상반기 이직·문서운 대박 띠"],
-      sinjeom: ["연애운 막힌 사람 공통점 팩폭", "재물운 새는 습관 3가지 (뼈 주의)", "이번 달 절대 가까이 두면 안 되는 사람"],
-      test: ["내 사주 캐릭터 유형 테스트", "사주로 보는 2027년 내 귀인 특징", "내 일주로 알아보는 연애 스타일 도감"],
-      review: ["새벽 2시 타로 보고 재회 성공한 찐후기", "소름 돋게 날짜까지 맞힌 신점 상담 후기", "이직 고민 한 번에 정리된 사주 상담 리뷰"]
+      random: [
+        "2027년 대운 터지는 띠 TOP 3", "전 남친 연락 올까? 속마음 타로", "연애운 막힌 사람 특징 팩폭",
+        "내 사주 캐릭터 유형 테스트", "재물운 새는 습관 3가지", "이번 달 나에게 다가올 귀인 특징",
+        "이직할까 버틸까? 2027 직장운", "새벽 2시 타로 보고 재회한 찐후기", "돈 들어오는 지갑·생활 습관",
+        "상반기 문서운·합격운 터지는 띠", "그 사람이 나한테 숨기는 진짜 마음", "내 일주로 보는 연애 스타일 도감"
+      ],
+      tarot: [
+        "전 남친 연락 올까? 속마음 타로", "그 사람이 나한테 숨기는 진짜 마음", "이번 달 나에게 다가올 새로운 인연",
+        "썸남·썸녀, 나한테 진짜 관심 있을까?", "헤어진 연인 지금 내 생각 할까?", "올해 안에 연애 시작할 수 있을까?"
+      ],
+      saju: [
+        "2027년 정미년 대운 터지는 띠 TOP 3", "내 사주에 숨어있는 재물운 터지는 시기", "2027년 상반기 이직·문서운 대박 띠",
+        "올해 돈 복 제대로 터지는 사주 특징", "2027년 삼재·조심해야 할 달 총정리", "결혼운·귀인운 동시에 들어오는 시기"
+      ],
+      sinjeom: [
+        "연애운 막힌 사람 공통점 팩폭", "재물운 새는 습관 3가지 (뼈 주의)", "이번 달 절대 가까이 두면 안 되는 사람",
+        "돈 모아도 자꾸 빠져나가는 진짜 이유", "지금 그 사람 붙잡고 있으면 안 되는 이유", "올해 인생 역전하려면 당장 끊어야 할 것"
+      ],
+      test: [
+        "내 사주 캐릭터 유형 테스트", "사주로 보는 2027년 내 귀인 특징", "내 일주로 알아보는 연애 스타일 도감",
+        "사주에 숨어있는 내 부자 DNA 유형", "친구랑 비교하는 2027 대운 능력치", "나랑 찰떡궁합 vs 환장궁합 유형"
+      ],
+      review: [
+        "새벽 2시 타로 보고 재회 성공한 찐후기", "소름 돋게 날짜까지 맞힌 신점 상담 후기", "이직 고민 한 번에 정리된 사주 상담 리뷰",
+        "반신반의했다가 소름 돋은 속마음 타로 후기", "연락 끊긴 썸남 타이밍 맞힌 전화상담 썰", "재물운 막힌 이유 딱 짚어준 신점 후기"
+      ]
     };
 
     function pickDefaultTopic(cat) {
       const list = DEFAULT_TOPICS[cat] || DEFAULT_TOPICS.random;
       return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function renderTopicChips() {
+      const container = document.getElementById("topicChipsContainer");
+      if (!container) return;
+      const pool = [...(DEFAULT_TOPICS[state.category] || DEFAULT_TOPICS.random)];
+      // 셔플 후 5개 추출
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const picked = pool.slice(0, 5);
+      container.innerHTML = "";
+      picked.forEach((topic) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "topic-chip px-2.5 py-1 rounded-full bg-zinc-800/80 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-200 border border-white/10 transition cursor-pointer";
+        btn.textContent = topic;
+        btn.addEventListener("click", () => {
+          document.getElementById("topicInput").value = topic;
+          handleGenerate();
+        });
+        container.appendChild(btn);
+      });
     }
 
     function buildCaption(topic, tag, conceptId) {
@@ -437,11 +501,107 @@
     }
 
     // =========================================================================
-    // 8-4. 주제 반영 스마트 템플릿 엔진 (API 키 없이도 8종 컨셉 맞춤 생성)
+    // 8-4. 키워드 분석 기반 스마트 폴백 엔진 (오프라인에서도 주제별 속내용 완전 변경)
     // =========================================================================
+    function detectTopicTheme(topic) {
+      if (/(연애|재회|남친|여친|썸|속마음|이별|연락|결혼|사랑|인연)/.test(topic)) return "love";
+      if (/(돈|재물|금전|부자|로또|투자|지갑|수입|대박|재테크)/.test(topic)) return "money";
+      if (/(이직|직장|취업|시험|합격|문서|사업|승진|일|진로)/.test(topic)) return "career";
+      if (/(띠|2027|신년|정미년|삼재|대운|월별)/.test(topic)) return "zodiac";
+      return "general";
+    }
+
+    function getThemeBank(theme, shortTopic) {
+      const banks = {
+        love: {
+          items: [
+            { label: "01", headline: "상대방의 숨겨진 미련", desc: "겉으론 무덤덤해 보여도 밤마다 SNS나 지난 대화를 떠올리는 흐름이 강합니다." },
+            { label: "02", headline: "연락이 멈춘 진짜 이유", desc: "마음이 식어서라기보다 자존심과 타이밍 눈치 싸움 때문에 망설이는 구간이에요." },
+            { label: "03", headline: "흐름이 풀리는 결정적 시기", desc: "2주 이내에 가벼운 안부나 우연한 계기로 다시 접점이 생길 가능성이 높습니다." },
+            { label: "04", headline: "주도권을 잡는 대화법", desc: "감정을 몰아붙이기보다 여유 있는 태도를 보일 때 상대가 먼저 다가옵니다." },
+            { label: "05", headline: "반복되는 연애 패턴 점검", desc: "늘 같은 지점에서 서운함이 쌓였다면 이번엔 기준을 분명히 세울 때입니다." }
+          ],
+          quote: "인연의 끈이 남아있다면\n조급함을 내려놓는 순간 연락이 닿습니다.",
+          points: [
+            "새벽 감성에 휩쓸려 장문의 카톡을 먼저 보내는 행동 멈추기",
+            "상대의 말보다 실제 행동과 연락 빈도의 변화를 차분히 보기",
+            "재회든 새 인연이든 내가 존중받는 관계 기준을 먼저 세우기"
+          ],
+          stats: ["재회운|92", "연락운|88", "새인연|79", "매력운|95"]
+        },
+        money: {
+          items: [
+            { label: "01", headline: "돈이 새는 결정적 구멍", desc: "큰 지출보다 기분 전환용 소액 결제와 충동 소비가 재물운을 갉아먹고 있어요." },
+            { label: "02", headline: "상반기 뜻밖의 부수입", desc: "본업 외 프로젝트나 미뤄뒀던 정산·환급에서 숨은 현금이 들어오는 흐름입니다." },
+            { label: "03", headline: "피해야 할 투자·보증", desc: "지인 추천이나 '지금 안 하면 손해'라는 말에 흔들리면 반드시 손실이 납니다." },
+            { label: "04", headline: "재물운을 키우는 타이밍", desc: "고정 지출을 정리하고 통장을 쪼개는 순간부터 돈이 머무는 기운이 살아납니다." },
+            { label: "05", headline: "문서·계약운 체크", desc: "계약서 도장 찍기 전 조건을 한 번 더 확인하면 큰 이득을 지킬 수 있습니다." }
+          ],
+          quote: "돈은 버는 운보다\n새는 구멍을 막는 순간부터 불어납니다.",
+          points: [
+            "감정이 흔들리는 날 충동 결제·단타 투자는 하루만 미루기",
+            "남의 말만 듣고 움직이지 말고 내 사주에 맞는 재물 시기 확인하기",
+            "지갑·통장 정리로 작은 돈의 흐름부터 깔끔하게 정돈하기"
+          ],
+          stats: ["재물운|96", "부수입|89", "문서운|84", "저축운|91"]
+        },
+        career: {
+          items: [
+            { label: "01", headline: "지금 버틸까, 옮길까?", desc: "현재 자리에서 배울 게 끝났다면 상반기 이동운이 훨씬 유리하게 열려 있습니다." },
+            { label: "02", headline: "합격·문서운 상승 구간", desc: "이력서와 포트폴리오를 손보는 순간 생각보다 빠르게 면접·제안이 들어옵니다." },
+            { label: "03", headline: "직장 내 귀인 vs 구설수", desc: "모든 사람에게 맞추려다 지치기 쉬워요. 내 편이 되어줄 핵심 1명에게 집중하세요." },
+            { label: "04", headline: "연봉·보상 협상 팁", desc: "겸손하게 물러서기보다 내가 만든 성과를 숫자로 정리해 제시할 때 승산이 큽니다." },
+            { label: "05", headline: "번아웃 방어 신호", desc: "체력이 떨어지면 판단력도 흐려집니다. 결정 전 최소 이틀은 머리를 비우세요." }
+          ],
+          quote: "버티는 게 답이 아닐 때도 있습니다.\n내 가치가 인정받는 자리로 옮길 타이밍입니다.",
+          points: [
+            "감정적으로 퇴사 통보하지 말고 다음 패를 쥔 뒤 움직이기",
+            "면접·계약·이직은 문서운이 강한 달에 맞춰 일정 잡기",
+            "나를 깎아내리는 환경에서 벗어나 실력을 펼칠 판을 고르기"
+          ],
+          stats: ["이직운|93", "합격운|90", "연봉운|86", "귀인운|88"]
+        },
+        zodiac: {
+          items: [
+            { label: "말띠", headline: "2027 대운 TOP 1 · 전성기", desc: "막혀 있던 일과 문서운이 한 번에 풀리며 인생 역전의 발판이 마련됩니다." },
+            { label: "토끼띠", headline: "2027 대운 TOP 2 · 재물 폭발", desc: "꾸준히 쌓아온 노력이 돈과 성과로 돌아오고, 귀인의 도움까지 겹칩니다." },
+            { label: "돼지띠", headline: "2027 대운 TOP 3 · 연말 대보상", desc: "하반기로 갈수록 기세가 강해져 원하는 목표와 인연을 동시에 거머쥡니다." },
+            { label: "주의할 점", headline: "같은 띠도 시기가 달라요", desc: "태어난 월·일·시에 따라 대박 나는 달과 조심할 달이 크게 갈립니다." },
+            { label: "핵심 팁", headline: "상반기 씨앗, 하반기 수확", desc: "연초에 방향을 정확히 잡은 사람일수록 2027년 수확량이 배로 커집니다." }
+          ],
+          quote: "2027년 정미년은 준비된 사람에게\n가장 빠르게 판을 뒤집어주는 해입니다.",
+          points: [
+            "내 띠의 대운 달을 미리 체크해 중요한 계약·도전 일정 맞추기",
+            "구설수나 지출이 커지는 달에는 확장보다 내실 다지기에 집중하기",
+            "띠 운세는 큰 흐름! 정확한 월별 타이밍은 내 생년월일시로 확인하기"
+          ],
+          stats: ["대운지수|95", "재물운|91", "귀인운|89", "이동운|84"]
+        },
+        general: {
+          items: [
+            { label: "01", headline: `${shortTopic} 핵심 흐름`, desc: "정체되어 있던 기운이 서서히 풀리며 새로운 선택지가 눈앞에 나타납니다." },
+            { label: "02", headline: "놓치면 아까운 귀인 신호", desc: "가까운 지인이나 뜻밖의 연락 속에 문제 해결의 실마리가 숨어 있어요." },
+            { label: "03", headline: "지금 당장 피해야 할 실수", desc: "조급한 마음에 남의 기준에 휘둘리면 오히려 좋은 타이밍을 놓치게 됩니다." },
+            { label: "04", headline: "운을 내 편으로 만드는 법", desc: "에너지를 분산하지 말고 가장 중요한 목표 하나에 집중할수록 결과가 빠릅니다." },
+            { label: "05", headline: "변곡점 체크 타이밍", desc: "같은 고민이 2주 이상 반복된다면 시야를 바꿔 객관적인 해답을 찾을 때입니다." }
+          ],
+          quote: "운은 기다리는 사람이 아니라\n흐름을 읽고 움직이는 사람의 편입니다.",
+          points: [
+            "중요한 선택은 감정이 흔들리는 밤이 아니라 맑은 낮에 결정하기",
+            "내 기운을 깎아먹는 사람과 습관부터 과감하게 거리 두기",
+            "생년월일시와 현재 상황에 맞는 정확한 타이밍을 미리 점검하기"
+          ],
+          stats: ["재물운|92", "연애운|85", "귀인운|90", "행운지수|88"]
+        }
+      };
+      return banks[theme] || banks.general;
+    }
+
     function buildSmartTopicData(rawTopic, category, conceptId) {
       const topic = (rawTopic || "").trim() || pickDefaultTopic(category);
       const shortTopic = topic.length > 18 ? topic.slice(0, 18) : topic;
+      const theme = detectTopicTheme(topic);
+      const bank = getThemeBank(theme, shortTopic);
 
       if (conceptId === "halmakase") {
         return {
@@ -455,19 +615,15 @@
           slide2: {
             title: `${shortTopic} 팩폭 Q&A`,
             items: [
-              { label: "Q1. 지금 기다리면 바뀔까요?", headline: "가만히 있으면 아무 일도 안 생겨", desc: "운이 들어와도 타이밍을 놓치면 남 좋은 일만 시킨다. 움직일 달을 정확히 잡아야지." },
-              { label: "Q2. 왜 자꾸 같은 패턴이 반복될까?", headline: "네 사주 약점을 그대로 방치해서 그래", desc: "사람 문제든 돈 문제든 막히는 지점은 똑같다. 이번엔 습관부터 확 끊어내라." },
-              { label: "Q3. 올해 반전 기회는 있나요?", headline: "딱 한 번 큰 문이 열린다", desc: "주변 말에 흔들리지 말고 내 기준 세우는 순간부터 흐름이 완전히 뒤집힌다." }
+              { label: `Q1. ${bank.items[0].headline}?`, headline: "가만히 있으면 아무 일도 안 생겨", desc: bank.items[0].desc },
+              { label: `Q2. ${bank.items[1].headline}?`, headline: "네 패턴을 그대로 방치해서 그래", desc: bank.items[1].desc },
+              { label: `Q3. ${bank.items[2].headline}?`, headline: "타이밍 잡으면 판이 확 뒤집힌다", desc: bank.items[2].desc }
             ]
           },
           slide3: {
             title: "도사의 딱 한 마디 처방",
-            quote: "쓸데없는 미련부터 비워야\n진짜 복과 귀인이 들어온다!",
-            points: [
-              "확신 없는 선택에 감정과 시간 낭비하지 마라",
-              "이미 끝난 흐름 붙잡고 뒤돌아보지 마라",
-              "운이 트이는 시기를 모른 채 성급하게 결정하지 마라"
-            ]
+            quote: bank.quote,
+            points: bank.points
           },
           slide4: {
             eyebrow: "모운 1:1 정밀 신점 · 사주",
@@ -488,18 +644,17 @@
             badge: "2027 사주 도감"
           },
           slide2: {
-            title: "4가지 핵심 유형 도감",
-            items: [
-              { label: "TYPE A", headline: "직진 본능 대운형", desc: "한 번 꽂히면 끝까지 밀어붙여 큰 성과를 내는 추진력 만렙 타입" },
-              { label: "TYPE B", headline: "촉이 미친 직감형", desc: "사람 마음과 타이밍을 기가 막히게 읽어내는 숨은 고수 타입" },
-              { label: "TYPE C", headline: "조용한 실속 재물형", desc: "티 안 내고 알짜배기 기회만 쏙쏙 챙기는 안정 지향 타입" },
-              { label: "TYPE D", headline: "귀인 복 터진 인맥형", desc: "결정적 순간마다 도와주는 사람이 나타나는 사랑둥이 타입" }
-            ]
+            title: `${shortTopic} 유형 도감`,
+            items: bank.items.slice(0, 4).map((it, idx) => ({
+              label: `TYPE ${["A", "B", "C", "D"][idx]}`,
+              headline: it.headline,
+              desc: it.desc
+            }))
           },
           slide3: {
             title: "2027 사주 스탯 분석",
-            quote: "찰떡궁합: 추진력 강한 TYPE A\n환장궁합: 우유부단한 결정장애 타입",
-            points: ["재물운|94", "연애운|85", "귀인운|90", "이직운|78"]
+            quote: bank.quote,
+            points: bank.stats
           },
           slide4: {
             eyebrow: "모운 1:1 사주 · 타로 도감",
@@ -521,21 +676,16 @@
           },
           slide2: {
             title: "선택한 번호별 핵심 리딩",
-            items: [
-              { label: "1번", headline: "곧 반가운 소식이 찾아와요", desc: "멈춰 있던 흐름이 서서히 풀리며 예상치 못한 연락이나 제안이 들어옵니다." },
-              { label: "2번", headline: "먼저 한 걸음 다가가도 좋아요", desc: "상대도 망설이고 있을 뿐 마음은 열려 있어요. 가벼운 안부가 전환점이 됩니다." },
-              { label: "3번", headline: "잠시 숨 고르기가 필요한 때", desc: "조급하게 결론 내리기보다 일주일만 여유를 가지면 훨씬 유리한 패가 들어와요." },
-              { label: "4번", headline: "새로운 챕터가 열리는 신호", desc: "과거의 고민이 정리되고 나에게 진짜 맞는 인연과 기회가 선명해집니다." }
-            ]
+            items: bank.items.slice(0, 4).map((it, idx) => ({
+              label: `${idx + 1}번`,
+              headline: it.headline,
+              desc: it.desc
+            }))
           },
           slide3: {
             title: "이 카드를 뽑았다면?",
-            quote: "흐름은 이미 바뀌고 있어요.\n지금 필요한 건 '타이밍'의 확신입니다.",
-            points: [
-              "감정이 흔들리는 밤에는 성급한 연락이나 결정을 하루만 미루기",
-              "상대의 말보다 반복되는 행동 패턴을 차분히 관찰하기",
-              "내가 진짜 원하는 결과를 한 문장으로 정리해 두기"
-            ]
+            quote: bank.quote,
+            points: bank.points
           },
           slide4: {
             eyebrow: "모운 1:1 정밀 전화 타로",
@@ -552,26 +702,22 @@
           slide1: {
             eyebrow: "실제 내담자 찐후기",
             title: `"${shortTopic}"\n상담받고 소름 돋은 썰`,
-            subtitle: "반신반의하며 걸었던 새벽 전화 한 통이 흐름을 바꿨어요",
+            subtitle: "반신반의하며 걸었던 전화 한 통이 답답한 흐름을 바꿨어요",
             badge: "REAL REVIEW"
           },
           slide2: {
             title: "실제 상담 대화 요약",
             items: [
-              { label: "내담자", headline: "선생님, 진짜 이대로 끝일까요?", desc: "며칠째 잠도 못 자고 너무 답답해서 새벽에 바로 전화드렸어요." },
-              { label: "모운 상담사", headline: "끝이 아니라 잠시 멈춘 흐름이에요", desc: "상대방도 정리 못 하고 있어요. 다음 주 수요일 전후로 먼저 신호가 옵니다." },
-              { label: "내담자", headline: "헉 진짜 그날 연락이 왔어요!", desc: "말씀하신 시기랑 상황까지 똑같아서 통화 끝나고 한참 멍했어요." },
-              { label: "모운 상담사", headline: "이제부터는 주도권을 잡으세요", desc: "초반 대응만 잘하면 이전보다 훨씬 단단한 관계로 이어집니다." }
+              { label: "내담자", headline: `${bank.items[0].headline} 때문에 너무 답답해요`, desc: "며칠째 혼자 고민하다가 새벽에 바로 전화드렸어요." },
+              { label: "모운 상담사", headline: bank.items[1].headline, desc: bank.items[1].desc },
+              { label: "내담자", headline: "헉 말씀하신 그대로 됐어요!", desc: bank.items[2].desc },
+              { label: "모운 상담사", headline: bank.items[3].headline, desc: bank.items[3].desc }
             ]
           },
           slide3: {
             title: "내담자가 꼽은 만족 포인트",
-            quote: "두루뭉술한 위로가 아니라\n시기와 행동까지 딱 짚어줘서 속이 뚫렸어요.",
-            points: [
-              "생년월일시와 현재 상황을 꼼꼼히 짚어주는 정밀 리딩",
-              "해야 할 행동과 피해야 할 타이밍을 명확하게 정리",
-              "24시간 언제든 답답할 때 바로 연결되는 1:1 비밀 상담"
-            ]
+            quote: bank.quote,
+            points: bank.points
           },
           slide4: {
             eyebrow: "모운 1:1 실시간 전화상담",
@@ -594,20 +740,16 @@
           slide2: {
             title: "지금 당장 구분할 O / X",
             items: [
-              { label: "O", headline: "기회가 오면 빠르게 잡기", desc: "고민만 길어지면 들어온 복도 문 앞에서 돌아섭니다." },
-              { label: "O", headline: "가까운 귀인의 조언 듣기", desc: "나보다 경험 많은 사람의 한 마디가 큰 실수를 막아줍니다." },
-              { label: "X", headline: "감정적인 지출·계약 금지", desc: "조급한 마음으로 내린 결정은 반드시 후회를 부릅니다." },
-              { label: "X", headline: "기운 빠지는 인연 붙잡기", desc: "이미 식은 관계를 억지로 끌면 새 인연 자리가 막힙니다." }
+              { label: "O", headline: bank.items[0].headline, desc: bank.items[0].desc },
+              { label: "O", headline: bank.items[3].headline, desc: bank.items[3].desc },
+              { label: "X", headline: bank.items[1].headline, desc: bank.items[1].desc },
+              { label: "X", headline: bank.items[2].headline, desc: bank.items[2].desc }
             ]
           },
           slide3: {
             title: "운의 흐름을 바꾸는 TOP 3",
-            quote: "같은 위기라도 미리 알고 피하면\n오히려 인생 역전의 발판이 됩니다.",
-            points: [
-              "새벽·주말 등 기운이 흔들릴 때 충동적 선택 멈추기",
-              "돈과 인연이 새는 구멍부터 정확히 진단하고 막기",
-              "내 사주에 맞는 대운의 달에 에너지를 집중하기"
-            ]
+            quote: bank.quote,
+            points: bank.points
           },
           slide4: {
             eyebrow: "모운 1:1 정밀 신점 · 사주",
@@ -629,22 +771,12 @@
           },
           slide2: {
             title: "나는 몇 개 해당될까?",
-            items: [
-              { label: "01", headline: "요즘 유독 결정 장애가 심해졌다", desc: "사소한 선택도 자꾸 망설여진다" },
-              { label: "02", headline: "비슷한 패턴의 고민이 반복된다", desc: "사람·일·돈 문제가 제자리걸음이다" },
-              { label: "03", headline: "내 타이밍이 맞는지 확신이 없다", desc: "움직여야 할지 기다릴지 헷갈린다" },
-              { label: "04", headline: "주변 조언을 들어도 속이 답답하다", desc: "내 상황에 딱 맞는 답을 못 찾았다" },
-              { label: "05", headline: "다가오는 흐름을 미리 알고 싶다", desc: "2027년 큰 기회를 놓치기 싫다" }
-            ]
+            items: bank.items.slice(0, 5)
           },
           slide3: {
             title: "개수별 맞춤 운세 처방전",
-            quote: "3개 이상 해당된다면 지금이 바로\n흐름을 점검해야 할 변곡점입니다.",
-            points: [
-              "현재 흐름이 안정적입니다. 지금의 페이스를 유지하며 기회를 기다리세요.",
-              "작은 선택이 큰 차이를 만드는 시기! 방향 설정을 한 번 점검해 보세요.",
-              "혼자 끙끙 앓기보다 전문가의 객관적 시선으로 막힌 지점을 뚫을 때입니다."
-            ]
+            quote: bank.quote,
+            points: bank.points
           },
           slide4: {
             eyebrow: "모운 1:1 맞춤 운세 처방",
@@ -666,20 +798,12 @@
           },
           slide2: {
             title: "오늘 밤 기억할 3가지",
-            items: [
-              { label: "01", headline: "지금의 멈춤은 실패가 아니에요", desc: "더 좋은 인연과 기회를 맞이하기 위해 잠시 숨을 고르는 시간입니다." },
-              { label: "02", headline: "불안은 확신이 없을 때 커져요", desc: "막연한 추측을 멈추고 내 흐름을 객관적으로 바라보면 마음이 차분해집니다." },
-              { label: "03", headline: "당신의 계절은 반드시 돌아와요", desc: "조금 늦어 보일 뿐, 준비된 사람에게는 가장 알맞은 타이밍에 문이 열립니다." }
-            ]
+            items: bank.items.slice(0, 3)
           },
           slide3: {
             title: "새벽의 한 줄 위로",
-            quote: "혼자 밤새 고민하던 답이\n의외로 가까운 곳에 있을지도 몰라요.",
-            points: [
-              "오늘 밤은 자책 대신 '잘 버텨냈다'고 스스로에게 말해 주기",
-              "내 마음을 가장 먼저 돌볼 때 좋은 인연과 복도 따라옵니다",
-              "답답할 땐 혼자 안고 있지 말고 따뜻한 1:1 조언을 구해 보세요"
-            ]
+            quote: bank.quote,
+            points: bank.points
           },
           slide4: {
             eyebrow: "모운 24시간 비밀보장 상담",
@@ -700,22 +824,13 @@
           badge: "MOUN MAGAZINE"
         },
         slide2: {
-          title: "지금 주목해야 할 4가지 포인트",
-          items: [
-            { label: "01", headline: "상반기 흐름 전환", desc: "정체되어 있던 일과 관계에 새로운 바람이 불며 기회가 열립니다." },
-            { label: "02", headline: "재물·문서운 상승", desc: "꼼꼼히 준비한 계획이 실질적인 수익과 성과로 이어지는 시기입니다." },
-            { label: "03", headline: "귀인과의 연결", desc: "뜻밖의 인연이 중요한 정보와 해결책을 가져다줄 가능성이 높습니다." },
-            { label: "04", headline: "선택과 집중", desc: "에너지를 분산하기보다 핵심 목표 하나에 집중할수록 대운이 커집니다." }
-          ]
+          title: `${shortTopic} 핵심 포인트`,
+          items: bank.items.slice(0, 4)
         },
         slide3: {
           title: "에디터의 핵심 인사이트",
-          quote: "운은 기다리는 사람이 아니라\n흐름을 읽고 움직이는 사람의 편입니다.",
-          points: [
-            "중요한 계약·이직·고백은 내 길한 달에 맞춰 실행하기",
-            "주변 분위기에 휩쓸리지 말고 나만의 기준을 단단히 지키기",
-            "같은 띠·유형이라도 생년월일시에 따라 정확한 시기가 달라집니다"
-          ]
+          quote: bank.quote,
+          points: bank.points
         },
         slide4: {
           eyebrow: "모운 1:1 정밀 사주 · 타로",
@@ -740,24 +855,8 @@
     };
 
     // =========================================================================
-    // 8-6. 로고 자동 배경 제거 · 다크/라이트 보정 · ./logo.png 자동 로드
+    // 8-6. 로고 이미지 로드 및 밝은/어두운 배경 자동 보정
     // =========================================================================
-    function updateLogoBadge() {
-      const badge = document.getElementById("logoStatusBadge");
-      const resetBtn = document.getElementById("btnResetLogo");
-      if (!badge || !resetBtn) return;
-      if (state.logoSource === "upload") {
-        badge.textContent = "로고: 업로드 적용됨";
-        resetBtn.classList.remove("hidden");
-      } else if (state.logoSource === "auto") {
-        badge.textContent = "로고: ./logo.png 자동";
-        resetBtn.classList.remove("hidden");
-      } else {
-        badge.textContent = "로고: 기본 텍스트";
-        resetBtn.classList.add("hidden");
-      }
-    }
-
     function processLogoImage(img, source) {
       try {
         const cw = img.naturalWidth || img.width;
@@ -2521,37 +2620,65 @@
       renderConceptSwatches();
     }
 
+    async function fetchGeminiWithBackoff(model, apiKey, payload) {
+      const delays = [1000, 2000];
+      let lastErr = null;
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 16000);
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify(payload)
+          });
+          clearTimeout(timer);
+          if (res.status === 429 || res.status >= 500) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          if (!res.ok) {
+            const err = new Error(`HTTP ${res.status}`);
+            err.noRetry = true;
+            throw err;
+          }
+          return await res.json();
+        } catch (err) {
+          lastErr = err;
+          if (err.noRetry || attempt === delays.length) break;
+          await new Promise((r) => setTimeout(r, delays[attempt]));
+        }
+      }
+      throw lastErr || new Error("API 요청 실패");
+    }
+
     async function handleGenerate() {
       rotateConceptIfEnabled();
       const conceptObj = CONCEPTS.find((c) => c.id === state.conceptId) || CONCEPTS[0];
       const typedTopic = document.getElementById("topicInput").value.trim();
       const finalTopic = typedTopic || pickDefaultTopic(state.category);
-      const savedKey = localStorage.getItem(STORAGE_API_KEY) || "";
-      const savedModel = localStorage.getItem(STORAGE_MODEL_KEY) || "gemini-2.5-flash";
-
-      setLoading(
-        true,
-        savedKey
-          ? `[${conceptObj.name}] AI가 '${finalTopic}' 카피를 작성하고 있어요...`
-          : `[${conceptObj.name}] '${finalTopic}' 스마트 카드뉴스를 구성하고 있어요...`
-      );
-
-      // API 키가 없을 때는 불필요한 네트워크 호출 없이 즉시 스마트 템플릿 생성
-      if (!savedKey) {
-        await new Promise((r) => setTimeout(r, 180));
-        state.data = buildSmartTopicData(finalTopic, state.category, state.conceptId);
-        syncEditor();
-        renderAllCanvases();
-        setLoading(false);
-        showToast(`✨ [${conceptObj.name}] 레이아웃으로 '${finalTopic}' 카드를 생성했습니다! (AI 자동 작문은 ⚙️ API 설정)`, "success");
-        return;
+      if (!typedTopic) {
+        document.getElementById("topicInput").value = finalTopic;
       }
+
+      const savedKey = localStorage.getItem(STORAGE_API_KEY) || "";
+      const activeModel = savedKey
+        ? (localStorage.getItem(STORAGE_MODEL_KEY) || "gemini-3-flash-preview")
+        : "gemini-3-flash-preview";
+
+      setLoading(true, `✨ [${conceptObj.name}] AI가 '${finalTopic}' 맞춤 카드뉴스를 새로 작성하고 있어요...`);
 
       const toneRule = state.conceptId === "halmakase"
         ? "- 할마카세(욕쟁이 할매·팩폭 도사) 컨셉: 거침없고 속 시원한 반말 팩폭 말투로 작성하고, slide2.items는 3개의 Q&A로 작성해."
         : state.conceptId === "palzza_test"
-        ? "- 팔자냥(사주 유형 도감·테스트) 컨셉: 발랄하고 친구 태그를 부르는 MBTI 테스트 말투로 작성하고, slide3.points는 '재물운|94', '연애운|82', '귀인운|88', '이직운|76' 형식으로 4개 작성해."
-        : "- 저장·공유를 부르는 트렌디한 한국어 카피로 작성해.";
+        ? "- 팔자냥(사주 유형 도감·테스트) 컨셉: 발랄하고 친구 태그를 부르는 MBTI 테스트 말투로 작성하고, slide2.items는 TYPE A~D 4개, slide3.points는 '재물운|94', '연애운|82', '귀인운|88', '이직운|76' 형식으로 4개 작성해."
+        : state.conceptId === "kakao_review"
+        ? "- 카톡 찐후기 컨셉: 실제 내담자와 모운 상담사의 생생한 대화 4개(내담자/모운 상담사 번갈아)로 slide2.items를 작성해."
+        : state.conceptId === "shinjeom_ox"
+        ? "- 신점 팩트폭격 O/X 컨셉: slide2.items 앞 2개는 해야 할 것(label: 'O'), 뒤 2개는 피할 것(label: 'X')으로 구체적으로 작성해."
+        : state.conceptId === "checklist"
+        ? "- 자가진단 체크리스트 컨셉: slide2.items를 5개의 구체적인 체크 항목(label: '01'~'05')으로 작성해."
+        : "- 저장·공유를 부르는 트렌디하고 구체적인 한국어 카피로 작성해.";
 
       const prompt = `너는 한국 인기 운세·타로 인스타그램 에디터이자 '모두의 운세 모운(moun.co.kr)' 마케터야.
 주제: "${finalTopic}"
@@ -2559,40 +2686,32 @@
 선택된 레이아웃 컨셉: ${conceptObj.name} (${conceptObj.desc})
 현재 시점: 2026년 12월(다가오는 해: 2027년 정미년).
 규칙:
+- 반드시 "${finalTopic}" 주제에 딱 맞는 구체적이고 흥미로운 내용으로 1~4장을 완전히 새로 써. 뻔한 일반론 금지!
 ${toneRule}
 - slide4.eyebrow에는 절대 '인스타 팔로워 한정' 문구를 쓰지 마.
-- checklist 컨셉이면 slide2.items를 5개로, halmakase 컨셉이면 3개로, 그 외 컨셉은 4개로 작성해.
+- 글자가 캔버스에 예쁘게 들어가도록 headline은 15자 이내, desc는 45자 이내로 간결하게 써.
 반드시 아래 JSON 형식으로만 응답해:
 {
   "slide1": { "eyebrow": "짧은 태그", "title": "2줄 이내 임팩트 제목(\\n 가능)", "subtitle": "1~2줄 부제", "badge": "짧은 배지" },
-  "slide2": { "title": "2장 제목", "items": [ {"label":"01 또는 O/X 또는 1번","headline":"짧은 제목","desc":"1~2줄 설명"} ] },
-  "slide3": { "title": "3장 제목", "quote": "핵심 한 줄 강조(\\n 가능)", "points": ["포인트1", "포인트2", "포인트3"] },
+  "slide2": { "title": "2장 제목", "items": [ {"label":"01 또는 O/X 또는 1번","headline":"짧은 제목","desc":"1~2줄 구체적 설명"} ] },
+  "slide3": { "title": "3장 제목", "quote": "핵심 한 줄 강조(\\n 가능)", "points": ["구체적 포인트1", "구체적 포인트2", "구체적 포인트3"] },
   "slide4": { "eyebrow": "모운 1:1 정밀 상담", "title": "2줄 이내 CTA 제목", "ctaButton": "프로필 링크에서 1:1 상담 확인하기 →" },
   "caption": "인스타그램 본문 및 해시태그"
 }`;
 
       try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 14000);
-
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${savedModel}:generateContent?key=${savedKey}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: "application/json" }
-          })
+        const json = await fetchGeminiWithBackoff(activeModel, savedKey, {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json" }
         });
-        clearTimeout(timer);
 
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
         const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
         const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
         const parsed = JSON.parse(cleaned);
 
-        if (!parsed.slide1 || !parsed.slide2) throw new Error("JSON 구조 불완전");
+        if (!parsed.slide1 || !parsed.slide2 || !Array.isArray(parsed.slide2.items)) {
+          throw new Error("JSON 구조 불완전");
+        }
 
         state.data = {
           topic: finalTopic,
@@ -2604,13 +2723,13 @@ ${toneRule}
         };
         syncEditor();
         renderAllCanvases();
-        showToast(`✅ AI 생성 완료! [${conceptObj.name}] 레이아웃이 적용되었습니다.`, "success");
+        showToast(`✨ AI가 '${finalTopic}' 맞춤 [${conceptObj.name}] 4장을 새로 작성했습니다!`, "success");
       } catch (err) {
-        // API 응답 지연/실패 시에도 사용자가 입력한 주제를 100% 반영한 스마트 템플릿 즉시 생성
         state.data = buildSmartTopicData(finalTopic, state.category, state.conceptId);
         syncEditor();
         renderAllCanvases();
-        showToast(`⚠️ API 응답 지연 → [${conceptObj.name}] 스마트 템플릿으로 '${finalTopic}' 카드를 생성했습니다.`, "warn");
+        const hint = savedKey ? "API 응답 지연" : "키 미설정(⚙️ API 설정)";
+        showToast(`⚡ ${hint} → '${finalTopic}' 맞춤 스마트 템플릿 [${conceptObj.name}] 적용 완료!`, "warn");
       } finally {
         setLoading(false);
       }
@@ -2623,11 +2742,11 @@ ${toneRule}
       const key = localStorage.getItem(STORAGE_API_KEY);
       const badge = document.getElementById("apiModeBadge");
       if (key) {
-        badge.textContent = "🟢 AI 연결됨";
+        badge.textContent = "🟢 내 API 키 연결됨";
         badge.className = "px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
       } else {
-        badge.textContent = "⚪ 스마트 내장 모드";
-        badge.className = "px-2 py-0.5 text-[10px] font-bold rounded-full bg-zinc-800 text-zinc-300 border border-white/10";
+        badge.textContent = "✨ AI 자동 생성 준비";
+        badge.className = "px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30";
       }
     }
 
@@ -2745,11 +2864,18 @@ ${toneRule}
         btn.addEventListener("click", () => {
           state.category = btn.dataset.cat;
           updateCategoryTabs();
-          const typed = document.getElementById("topicInput").value.trim();
-          state.data = buildSmartTopicData(typed, state.category, state.conceptId);
+          renderTopicChips();
+          const newTopic = pickDefaultTopic(state.category);
+          document.getElementById("topicInput").value = newTopic;
+          state.data = buildSmartTopicData(newTopic, state.category, state.conceptId);
           syncEditor();
           renderAllCanvases();
         });
+      });
+
+      document.getElementById("btnRefreshTopics").addEventListener("click", () => {
+        renderTopicChips();
+        showToast("🔄 새로운 인기 주제 5개를 추천해 드렸어요!");
       });
 
       document.getElementById("autoRotateToggle").addEventListener("change", (e) => {
@@ -2805,7 +2931,7 @@ ${toneRule}
 
       document.getElementById("btnOpenApiModal").addEventListener("click", () => {
         keyIn.value = localStorage.getItem(STORAGE_API_KEY) || "";
-        modelSel.value = localStorage.getItem(STORAGE_MODEL_KEY) || "gemini-2.5-flash";
+        modelSel.value = localStorage.getItem(STORAGE_MODEL_KEY) || "gemini-3-flash-preview";
         testRes.classList.add("hidden");
         modal.classList.remove("hidden");
         modal.classList.add("flex");
@@ -2891,6 +3017,7 @@ ${toneRule}
     window.addEventListener("DOMContentLoaded", async () => {
       bindEvents();
       updateCategoryTabs();
+      renderTopicChips();
       renderConceptSwatches();
       updateApiModeBadge();
       syncEditor();
