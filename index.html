@@ -3,355 +3,281 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>모운 인스타 스튜디오 — AI 카드뉴스 생성기</title>
+  <title>모운 인스타 스튜디오 — AI 멀티컨셉 카드뉴스 생성기</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Pretendard & Gowun Batang Fonts -->
+  <!-- Pretendard & Noto Sans KR Web Fonts -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-      --font-serif: 'Gowun Batang', Georgia, serif;
+      --font-kr: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
     }
     body {
-      font-family: var(--font-sans);
+      font-family: var(--font-kr);
       background-color: #0b0d13;
       color: #f4f4f5;
       margin: 0;
       padding: 0;
     }
-    /* 네이티브 1080x1350 캔버스 반응형 표시 (비율 고정, 깨짐 방지) */
+    /* 1080x1350 (4:5) 네이티브 캔버스 반응형 고정 비율 */
     .studio-canvas {
       width: 100%;
       height: auto;
       aspect-ratio: 4 / 5;
       display: block;
-      border-radius: 16px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      border-radius: 12px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease, opacity 0.2s ease;
     }
     .studio-canvas:hover {
       transform: translateY(-2px);
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
     }
-    /* 커스텀 스크롤바 */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+    .canvas-loading {
+      opacity: 0.45;
+      animation: pulseOpacity 1.1s ease-in-out infinite;
     }
-    ::-webkit-scrollbar-track {
-      background: #12151f;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #2e3447;
-      border-radius: 999px;
+    @keyframes pulseOpacity {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 0.7; }
     }
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
-    .animate-spin-fast {
+    .spin-fast {
       animation: spin 0.75s linear infinite;
     }
-    @keyframes toastUp {
-      from { opacity: 0; transform: translate(-50%, 16px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
-    }
-    .toast-show {
-      animation: toastUp 0.22s ease-out forwards;
-    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #11131b; }
+    ::-webkit-scrollbar-thumb { background: #2c3142; border-radius: 999px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-rose-500/30 selection:text-white">
 
   <!-- ===================================================================== -->
-  <!-- 1. 상단 콤팩트 헤더 바 -->
+  <!-- 1. 상단 콤팩트 툴바 (브랜드 · 로고 상태 · API 상태 · 전체 저장) -->
   <!-- ===================================================================== -->
   <header class="sticky top-0 z-40 bg-[#11131b]/95 backdrop-blur-md border-b border-white/10 px-4 py-3">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <!-- 브랜드 타이틀 -->
+      <!-- 좌측: 브랜드 -->
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-white font-black text-sm shadow-lg shadow-rose-500/20">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#EF2B3A] to-amber-500 flex items-center justify-center text-white font-black text-sm shadow-lg shadow-rose-500/20">
           모운
         </div>
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-extrabold text-white tracking-tight">모운 인스타 스튜디오</h1>
-            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">AI 에디토리얼</span>
+            <span id="apiModeBadge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-zinc-800 text-zinc-300 border border-white/10">⚪ 내장 프리셋 모드</span>
           </div>
-          <p class="text-[11px] text-zinc-400">moun.co.kr · 1080×1350px 고해상도 · 워터마크 없음</p>
+          <p class="text-[11px] text-zinc-400">moun.co.kr · 1080×1350px · 워터마크 없음</p>
         </div>
       </div>
 
-      <!-- 우측 유틸 버튼 (로고 업로드/초기화 + API 설정) -->
+      <!-- 우측: 로고 상태/업로드 + API 설정 + 전체 저장 -->
       <div class="flex flex-wrap items-center gap-2">
+        <span id="logoStatusBadge" class="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-zinc-900 text-zinc-400 text-[11px] font-semibold border border-white/10">
+          로고: 기본 텍스트
+        </span>
+
         <input type="file" id="logoFileInput" accept="image/png,image/jpeg,image/webp" class="hidden" />
         <div class="inline-flex items-center rounded-xl bg-zinc-800/90 border border-white/10 p-0.5">
           <button id="btnUploadLogo" type="button" class="px-3 py-1.5 rounded-lg hover:bg-zinc-700 text-zinc-100 text-xs font-semibold transition cursor-pointer flex items-center gap-1.5">
             <span>🖼️</span>
-            <span id="logoBtnLabel">모운 로고 업로드</span>
+            <span>로고 업로드</span>
           </button>
-          <button id="btnResetLogo" type="button" title="저장된 로고 초기화" class="hidden px-2.5 py-1.5 rounded-lg hover:bg-rose-500/20 text-zinc-400 hover:text-rose-300 text-[11px] font-medium transition cursor-pointer border-l border-white/10">
+          <button id="btnResetLogo" type="button" class="hidden px-2.5 py-1.5 rounded-lg hover:bg-rose-500/20 text-zinc-400 hover:text-rose-300 text-[11px] font-medium transition cursor-pointer border-l border-white/10">
             초기화
           </button>
         </div>
 
-        <button id="btnOpenApiModal" type="button" class="px-3 py-2 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-white/10 transition cursor-pointer flex items-center gap-1.5">
+        <button id="btnOpenApiModal" type="button" class="px-3 py-2 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-100 text-xs font-semibold border border-white/10 transition cursor-pointer flex items-center gap-1.5">
           <span>⚙️</span>
           <span>API 설정</span>
-          <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        </button>
+
+        <button id="btnDownloadAllTop" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-extrabold shadow transition cursor-pointer">
+          ⬇️ 4장 전체 PNG 저장
         </button>
       </div>
     </div>
   </header>
 
   <!-- ===================================================================== -->
-  <!-- 2. 메인 컨트롤 패널 (카테고리 · 테마 · AI 주제 입력) -->
+  <!-- 2. 메인 컨트롤 패널 (카테고리 · 주제 입력 · 생성 · 6컨셉 · 4포맷) -->
   <!-- ===================================================================== -->
   <section class="max-w-7xl w-full mx-auto px-4 pt-5 pb-3">
     <div class="bg-[#151822] border border-white/10 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
 
-      <!-- 상단 행: 카테고리 탭 & 테마 스와치 -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <!-- 4개 카테고리 탭 -->
-        <div>
-          <div class="text-[11px] font-semibold text-zinc-400 mb-2">1. 콘텐츠 카테고리 선택</div>
-          <div id="categoryTabs" class="inline-flex flex-wrap gap-1.5 bg-[#0e1017] p-1.5 rounded-xl border border-white/5">
-            <button type="button" data-cat="tarot" class="cat-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer">🔮 타로</button>
-            <button type="button" data-cat="saju" class="cat-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer">📜 사주</button>
-            <button type="button" data-cat="sinjeom" class="cat-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer">⚡ 신점</button>
-            <button type="button" data-cat="review" class="cat-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer">💬 찐후기</button>
-          </div>
+      <!-- 1행: 카테고리 + 주제 입력 + 새로 만들기 -->
+      <div class="flex flex-col lg:flex-row gap-3">
+        <div class="flex flex-wrap items-center gap-1.5 bg-[#0e1017] p-1 rounded-xl border border-white/5 shrink-0">
+          <button type="button" data-cat="random" class="cat-tab px-3 py-2 rounded-lg text-xs font-bold transition cursor-pointer">🎲 랜덤</button>
+          <button type="button" data-cat="tarot" class="cat-tab px-3 py-2 rounded-lg text-xs font-bold transition cursor-pointer">🔮 타로</button>
+          <button type="button" data-cat="saju" class="cat-tab px-3 py-2 rounded-lg text-xs font-bold transition cursor-pointer">📜 사주</button>
+          <button type="button" data-cat="sinjeom" class="cat-tab px-3 py-2 rounded-lg text-xs font-bold transition cursor-pointer">⚡ 신점</button>
+          <button type="button" data-cat="review" class="cat-tab px-3 py-2 rounded-lg text-xs font-bold transition cursor-pointer">💬 찐후기</button>
         </div>
 
-        <!-- 5개 비주얼 테마 스와치 -->
-        <div>
-          <div class="text-[11px] font-semibold text-zinc-400 mb-2">2. 포스텔러 감성 비주얼 테마</div>
-          <div id="themeSwatches" class="flex flex-wrap gap-2">
-            <!-- JS로 렌더링 -->
-          </div>
+        <div class="flex flex-1 gap-2">
+          <input
+            id="topicInput"
+            type="text"
+            placeholder="주제 입력 (비워두면 2027 신년운세·타로·사주·신점·후기 중 자동 기획)"
+            class="flex-1 px-4 py-2.5 rounded-xl bg-[#0e1017] border border-white/15 focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20 text-sm text-white placeholder-zinc-500 outline-none transition"
+          />
+          <button
+            id="btnGenerate"
+            type="button"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#EF2B3A] via-rose-500 to-amber-500 hover:brightness-110 active:scale-[0.99] text-white text-sm font-extrabold shadow-lg shadow-rose-500/25 transition cursor-pointer flex items-center justify-center gap-2 shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <span id="genSpinner" class="hidden w-4 h-4 border-2 border-white/30 border-t-white rounded-full spin-fast"></span>
+            <span id="genBtnText">✨ 새로 만들기</span>
+          </button>
         </div>
       </div>
 
-      <!-- 구분선 -->
-      <div class="border-t border-white/5"></div>
+      <!-- 로딩 배너 -->
+      <div id="loadingBanner" class="hidden items-center gap-2.5 px-4 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-200 text-xs font-semibold">
+        <span class="w-3.5 h-3.5 border-2 border-rose-300/30 border-t-rose-300 rounded-full spin-fast shrink-0"></span>
+        <span id="loadingBannerText">새로운 컨셉과 카피를 생성하고 있어요...</span>
+      </div>
 
-      <!-- 하단 행: AI 주제 입력 + 추천 칩 + 생성 버튼 -->
-      <div class="space-y-2.5">
-        <div class="flex flex-col md:flex-row gap-2.5">
-          <div class="relative flex-1">
-            <input
-              id="topicInput"
-              type="text"
-              placeholder="예: 전 남친 연락 올까? 1~4번 골라보는 타로"
-              class="w-full px-4 py-3 rounded-xl bg-[#0e1017] border border-white/15 focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20 text-sm text-white placeholder-zinc-500 outline-none transition"
-            />
-          </div>
-          <div class="flex gap-2 shrink-0">
-            <button
-              id="btnGenerateAI"
-              type="button"
-              class="flex-1 md:flex-none px-5 py-3 rounded-xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:brightness-110 active:scale-[0.99] text-white text-sm font-extrabold shadow-lg shadow-rose-500/25 transition cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              <span id="aiSpinner" class="hidden w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin-fast"></span>
-              <span id="aiBtnText">✨ AI로 새로 만들기</span>
-            </button>
-            <button
-              id="btnRandomPreset"
-              type="button"
-              class="px-4 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-bold border border-white/10 transition cursor-pointer whitespace-nowrap"
-            >
-              🎲 랜덤 예시
-            </button>
-          </div>
-        </div>
-
-        <!-- 카테고리별 빠른 추천 주제 칩 -->
+      <!-- 2행: 6가지 비주얼 컨셉 + 자동 전환 토글 -->
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pt-1 border-t border-white/5">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] text-zinc-500 mr-1">추천 주제:</span>
-          <div id="suggestionChips" class="flex flex-wrap gap-1.5">
-            <!-- JS로 렌더링 -->
-          </div>
+          <span class="text-[11px] font-semibold text-zinc-400 mr-1">컨셉(6종):</span>
+          <div id="conceptSwatches" class="flex flex-wrap gap-1.5"></div>
         </div>
+
+        <label class="inline-flex items-center gap-2.5 bg-[#0e1017] px-3 py-1.5 rounded-xl border border-white/10 cursor-pointer shrink-0 self-start xl:self-auto">
+          <span class="text-[11px] font-bold text-zinc-200">🔄 매번 다른 컨셉 자동 전환</span>
+          <input type="checkbox" id="autoRotateToggle" class="sr-only peer" checked />
+          <div class="relative w-9 h-5 bg-zinc-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-rose-500"></div>
+        </label>
       </div>
     </div>
   </section>
 
   <!-- ===================================================================== -->
-  <!-- 3. 미리보기 액션 바 & 인라인 텍스트 편집 서랍 -->
+  <!-- 3. 미리보기 헤더 & 실시간 텍스트 수정 서랍 -->
   <!-- ===================================================================== -->
-  <section class="max-w-7xl w-full mx-auto px-4 pt-3 pb-2">
+  <section class="max-w-7xl w-full mx-auto px-4 pt-2 pb-2">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
-        <h2 class="text-sm sm:text-base font-bold text-white">카드뉴스 미리보기 (4장 · 4:5 인스타 비율)</h2>
-        <span id="currentThemeBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-800 text-zinc-300 border border-white/10">포스텔러 크림</span>
-      </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btnToggleEditor" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs sm:text-sm font-semibold border border-white/10 transition cursor-pointer">
-          ✏️ 텍스트 직접 수정
-        </button>
-        <button id="btnDownloadAll" type="button" class="px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-xs sm:text-sm font-extrabold shadow transition cursor-pointer">
-          ⬇️ 4장 전체 PNG 저장
-        </button>
+        <h2 class="text-sm sm:text-base font-bold text-white">카드뉴스 미리보기 (4장 · 4:5)</h2>
+        <span id="badgeConcept" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">포스텔러 매거진</span>
+        <span id="badgeLayout" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-zinc-800 text-zinc-300 border border-white/10">🃏 골라보는 타로</span>
       </div>
+      <button id="btnToggleEditor" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-semibold border border-white/10 transition cursor-pointer">
+        ✏️ 텍스트 직접 수정
+      </button>
     </div>
 
-    <!-- 접이식 인라인 텍스트 편집 패널 -->
-    <div id="inlineEditor" class="hidden mt-4 bg-[#151822] border border-white/10 rounded-2xl p-4 sm:p-5">
-      <div class="flex items-center justify-between mb-4">
-        <p class="text-xs sm:text-sm font-bold text-amber-300">✏️ 텍스트를 수정하면 아래 카드뉴스 이미지에 실시간으로 반영됩니다.</p>
+    <!-- 접이식 텍스트 편집 패널 -->
+    <div id="inlineEditor" class="hidden mt-3 bg-[#151822] border border-white/10 rounded-2xl p-4">
+      <div class="flex items-center justify-between mb-3">
+        <p class="text-xs font-bold text-amber-300">✏️ 수정 즉시 아래 4장 캔버스에 실시간 반영됩니다.</p>
         <button id="btnCloseEditor" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300 cursor-pointer">닫기 ✕</button>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 text-xs">
-        <!-- Slide 1 Edit -->
-        <div class="bg-[#0e1017] border border-white/10 rounded-xl p-3.5 space-y-2.5">
-          <div class="font-bold text-rose-400 text-sm">1장 · 표지</div>
-          <div>
-            <label class="block text-zinc-400 mb-1">상단 태그 (Kicker)</label>
-            <input id="edS1Kicker" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
-          </div>
-          <div>
-            <label class="block text-zinc-400 mb-1">메인 타이틀 (줄바꿈 가능)</label>
-            <textarea id="edS1Title" rows="2" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400 resize-none"></textarea>
-          </div>
-          <div>
-            <label class="block text-zinc-400 mb-1">서브 카피</label>
-            <input id="edS1Sub" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
-          </div>
-          <div>
-            <label class="block text-zinc-400 mb-1">포인트 키워드</label>
-            <input id="edS1Tag" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
-          </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
+        <!-- Slide 1 -->
+        <div class="bg-[#0e1017] border border-white/10 rounded-xl p-3 space-y-2">
+          <div class="font-bold text-rose-400">01 · 표지</div>
+          <input id="edS1Eyebrow" type="text" placeholder="상단 태그" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
+          <textarea id="edS1Title" rows="2" placeholder="메인 타이틀" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400 resize-none"></textarea>
+          <input id="edS1Sub" type="text" placeholder="서브 카피" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
+          <input id="edS1Badge" type="text" placeholder="중앙 배지" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
         </div>
-
-        <!-- Slide 2 Edit -->
-        <div class="bg-[#0e1017] border border-white/10 rounded-xl p-3.5 space-y-2">
-          <div class="font-bold text-rose-400 text-sm">2장 · 핵심 내용 (4개 항목)</div>
-          <div>
-            <label class="block text-zinc-400 mb-1">상단 제목</label>
-            <input id="edS2Header" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
-          </div>
-          <div id="edS2ItemsContainer" class="space-y-2 max-h-56 overflow-y-auto pr-1">
-            <!-- JS로 4개 항목 생성 -->
-          </div>
+        <!-- Slide 2 -->
+        <div class="bg-[#0e1017] border border-white/10 rounded-xl p-3 space-y-2">
+          <div class="font-bold text-rose-400">02 · 본문 ① (4개 항목)</div>
+          <input id="edS2Title" type="text" placeholder="상단 제목" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
+          <div id="edS2Items" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
         </div>
-
-        <!-- Slide 3 Edit -->
-        <div class="bg-[#0e1017] border border-white/10 rounded-xl p-3.5 space-y-2.5">
-          <div class="font-bold text-rose-400 text-sm">3장 · 핵심 인사이트</div>
-          <div>
-            <label class="block text-zinc-400 mb-1">상단 제목</label>
-            <input id="edS3Header" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
-          </div>
-          <div>
-            <label class="block text-zinc-400 mb-1">핵심 한 줄 강조</label>
-            <textarea id="edS3Quote" rows="2" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400 resize-none"></textarea>
-          </div>
-          <div>
-            <label class="block text-zinc-400 mb-1">세부 포인트 1~3</label>
-            <input id="edS3P0" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400 mb-1.5" />
-            <input id="edS3P1" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400 mb-1.5" />
-            <input id="edS3P2" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
-          </div>
+        <!-- Slide 3 -->
+        <div class="bg-[#0e1017] border border-white/10 rounded-xl p-3 space-y-2">
+          <div class="font-bold text-rose-400">03 · 본문 ② (심층/팁)</div>
+          <input id="edS3Title" type="text" placeholder="상단 제목" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
+          <textarea id="edS3Quote" rows="2" placeholder="핵심 강조 문구" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400 resize-none"></textarea>
+          <input id="edS3P0" type="text" placeholder="포인트 1" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
+          <input id="edS3P1" type="text" placeholder="포인트 2" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
+          <input id="edS3P2" type="text" placeholder="포인트 3" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
         </div>
-
-        <!-- Slide 4 Edit -->
-        <div class="bg-[#0e1017] border border-white/10 rounded-xl p-3.5 space-y-2.5">
-          <div class="font-bold text-rose-400 text-sm">4장 · 모운 상담 CTA</div>
-          <div>
-            <label class="block text-zinc-400 mb-1">상단 태그</label>
-            <input id="edS4Kicker" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
-          </div>
-          <div>
-            <label class="block text-zinc-400 mb-1">메인 타이틀</label>
-            <textarea id="edS4Title" rows="2" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400 resize-none"></textarea>
-          </div>
-          <div>
-            <label class="block text-zinc-400 mb-1">혜택 1~3</label>
-            <input id="edS4B0" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400 mb-1.5" />
-            <input id="edS4B1" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400 mb-1.5" />
-            <input id="edS4B2" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
-          </div>
-          <div>
-            <label class="block text-zinc-400 mb-1">CTA 버튼 문구</label>
-            <input id="edS4Cta" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
-          </div>
+        <!-- Slide 4 -->
+        <div class="bg-[#0e1017] border border-white/10 rounded-xl p-3 space-y-2">
+          <div class="font-bold text-rose-400">04 · 모운 상담 CTA</div>
+          <input id="edS4Eyebrow" type="text" placeholder="상단 태그" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
+          <textarea id="edS4Title" rows="2" placeholder="CTA 타이틀" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400 resize-none"></textarea>
+          <input id="edS4Cta" type="text" placeholder="버튼 문구" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white outline-none focus:border-rose-400" />
         </div>
       </div>
     </div>
   </section>
 
   <!-- ===================================================================== -->
-  <!-- 4. 4장 카드뉴스 캔버스 그리드 (1080x1350px 네이티브) -->
+  <!-- 4. 4장 카드뉴스 캔버스 그리드 (1080x1350px) -->
   <!-- ===================================================================== -->
-  <main class="max-w-7xl w-full mx-auto px-4 py-4">
+  <main class="max-w-7xl w-full mx-auto px-4 py-3">
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-      <!-- Slide 1 -->
-      <div class="flex flex-col gap-2.5">
-        <div class="flex items-center justify-between px-1">
-          <span class="text-xs font-bold text-zinc-300">01 · 표지</span>
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between px-1 text-xs">
+          <span class="font-bold text-zinc-300">01 · 표지</span>
           <span class="text-[11px] text-zinc-500">1080×1350</span>
         </div>
         <canvas id="canvas1" width="1080" height="1350" class="studio-canvas"></canvas>
-        <button type="button" onclick="downloadSlide(1)" class="w-full py-2.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-100 text-xs font-bold border border-white/10 transition cursor-pointer">
-          ⬇️ 1번 카드 PNG 저장
+        <button type="button" onclick="downloadSlide(1)" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-bold border border-white/10 transition cursor-pointer">
+          ⬇️ 1번 PNG 저장
         </button>
       </div>
 
-      <!-- Slide 2 -->
-      <div class="flex flex-col gap-2.5">
-        <div class="flex items-center justify-between px-1">
-          <span class="text-xs font-bold text-zinc-300">02 · 핵심 내용</span>
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between px-1 text-xs">
+          <span class="font-bold text-zinc-300">02 · 핵심 내용</span>
           <span class="text-[11px] text-zinc-500">1080×1350</span>
         </div>
         <canvas id="canvas2" width="1080" height="1350" class="studio-canvas"></canvas>
-        <button type="button" onclick="downloadSlide(2)" class="w-full py-2.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-100 text-xs font-bold border border-white/10 transition cursor-pointer">
-          ⬇️ 2번 카드 PNG 저장
+        <button type="button" onclick="downloadSlide(2)" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-bold border border-white/10 transition cursor-pointer">
+          ⬇️ 2번 PNG 저장
         </button>
       </div>
 
-      <!-- Slide 3 -->
-      <div class="flex flex-col gap-2.5">
-        <div class="flex items-center justify-between px-1">
-          <span class="text-xs font-bold text-zinc-300">03 · 심층 인사이트</span>
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between px-1 text-xs">
+          <span class="font-bold text-zinc-300">03 · 심층 인사이트</span>
           <span class="text-[11px] text-zinc-500">1080×1350</span>
         </div>
         <canvas id="canvas3" width="1080" height="1350" class="studio-canvas"></canvas>
-        <button type="button" onclick="downloadSlide(3)" class="w-full py-2.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-100 text-xs font-bold border border-white/10 transition cursor-pointer">
-          ⬇️ 3번 카드 PNG 저장
+        <button type="button" onclick="downloadSlide(3)" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-bold border border-white/10 transition cursor-pointer">
+          ⬇️ 3번 PNG 저장
         </button>
       </div>
 
-      <!-- Slide 4 -->
-      <div class="flex flex-col gap-2.5">
-        <div class="flex items-center justify-between px-1">
-          <span class="text-xs font-bold text-zinc-300">04 · 모운 상담 CTA</span>
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between px-1 text-xs">
+          <span class="font-bold text-zinc-300">04 · 모운 상담 CTA</span>
           <span class="text-[11px] text-zinc-500">1080×1350</span>
         </div>
         <canvas id="canvas4" width="1080" height="1350" class="studio-canvas"></canvas>
-        <button type="button" onclick="downloadSlide(4)" class="w-full py-2.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-100 text-xs font-bold border border-white/10 transition cursor-pointer">
-          ⬇️ 4번 카드 PNG 저장
+        <button type="button" onclick="downloadSlide(4)" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-bold border border-white/10 transition cursor-pointer">
+          ⬇️ 4번 PNG 저장
         </button>
       </div>
     </div>
-    <p class="mt-3 text-center text-[11px] text-zinc-500">
-      💡 브라우저 보안으로 자동 다운로드가 막히는 경우, 각 카드 이미지 위에서 <b>마우스 우클릭 → 이미지를 다른 이름으로 저장</b>을 눌러도 1080×1350 원본 PNG로 저장됩니다.
-    </p>
   </main>
 
   <!-- ===================================================================== -->
   <!-- 5. 인스타그램 본문 & 해시태그 복사 박스 -->
   <!-- ===================================================================== -->
-  <section class="max-w-7xl w-full mx-auto px-4 pt-2 pb-12">
+  <section class="max-w-7xl w-full mx-auto px-4 pt-2 pb-4">
     <div class="bg-[#151822] border border-white/10 rounded-2xl p-4 sm:p-5">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <h3 class="text-sm font-bold text-white">📝 인스타그램 본문 & 해시태그</h3>
-          <p class="text-[11px] text-zinc-400">생성된 카드뉴스에 딱 맞는 업로드용 캡션입니다. 자유롭게 수정 후 복사하세요.</p>
+          <p class="text-[11px] text-zinc-400">생성된 카드뉴스에 맞는 업로드용 캡션입니다. 자유롭게 수정 후 복사하세요.</p>
         </div>
-        <button id="btnCopyCaption" type="button" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs sm:text-sm font-bold shadow transition cursor-pointer">
+        <button id="btnCopyCaption" type="button" class="px-4 py-2 rounded-xl bg-[#EF2B3A] hover:bg-rose-500 text-white text-xs sm:text-sm font-bold shadow transition cursor-pointer">
           📋 본문+해시태그 복사
         </button>
       </div>
@@ -364,495 +290,639 @@
   </section>
 
   <!-- ===================================================================== -->
-  <!-- 6. API 설정 모달 (선택적 Gemini API 키 입력용) -->
+  <!-- 6. 접이식 GitHub Pages 배포 가이드 -->
   <!-- ===================================================================== -->
-  <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+  <section class="max-w-7xl w-full mx-auto px-4 pb-12">
+    <details class="bg-[#151822] border border-white/10 rounded-2xl p-4 text-xs text-zinc-300">
+      <summary class="font-bold text-white cursor-pointer select-none flex items-center gap-2">
+        <span>🚀 GitHub Pages 배포 가이드 (사내 전용 툴로 올리는 법)</span>
+      </summary>
+      <div class="mt-3 pt-3 border-t border-white/10 space-y-2 leading-relaxed">
+        <p><b>1단계 (파일 업로드):</b> 이 HTML 코드를 <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-amber-300">index.html</code>로 저장하고, 모운 로고 파일 이름을 <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-amber-300">logo.png</code>로 바꿔 같은 GitHub 저장소에 올립니다.</p>
+        <p><b>2단계 (Pages 활성화):</b> 저장소 <b>Settings → Pages</b>에서 Branch를 <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-100">main</code> / <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-100">/ (root)</code>로 저장하면 몇 분 내로 전용 주소가 열립니다. 접속 시 <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-amber-300">./logo.png</code>가 자동 적용됩니다.</p>
+        <p><b>3단계 (안전한 API 키 연결):</b> 코드에는 API 키를 절대 넣지 마세요. 배포된 사이트에 접속한 뒤 우측 상단 <b>⚙️ API 설정</b>에서 무료 Gemini API 키를 1회 입력하면 내 브라우저(<code class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-100">localStorage</code>)에만 안전하게 저장됩니다.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 7. API 설정 모달 (GitHub Pages 안전 localStorage 저장 + 연결 테스트) -->
+  <!-- ===================================================================== -->
+  <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="bg-[#171a26] border border-white/15 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">⚙️ Gemini API 키 설정</h3>
+        <h3 class="text-base font-bold text-white">⚙️ Gemini API 설정 (안전 저장)</h3>
         <button id="btnCloseApiModal" type="button" class="text-zinc-400 hover:text-white text-sm px-2 py-1 cursor-pointer">✕</button>
       </div>
       <p class="text-xs text-zinc-300 leading-relaxed">
-        현재 미리보기 환경에서는 별도 키 없이도 AI 생성이 바로 작동합니다.<br />
-        나중에 이 HTML 파일을 <b>GitHub Pages나 개인 PC에 단독으로 올려서 쓰실 때</b>만 Google AI Studio에서 발급받은 무료 Gemini API 키를 입력해 저장해 두세요. (브라우저 localStorage에만 안전하게 저장됩니다.)
+        API 키는 GitHub 코드에 포함되지 않고 <b>현재 브라우저(localStorage)에만 저장</b>됩니다. 키가 없어도 12종 내장 프리셋으로 바로 사용할 수 있습니다.
       </p>
-      <div>
-        <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Gemini API Key (선택)</label>
-        <input id="apiKeyInput" type="password" placeholder="AIzaSy... (비워두면 기본 내장 환경 사용)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0e1017] border border-white/15 text-sm text-white outline-none focus:border-rose-400" />
+
+      <div class="space-y-3">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold text-zinc-400">Gemini API Key</label>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-rose-400 hover:underline">🔑 무료 키 발급받기 ↗</a>
+          </div>
+          <div class="relative">
+            <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full pl-3.5 pr-12 py-2.5 rounded-xl bg-[#0e1017] border border-white/15 text-sm text-white outline-none focus:border-rose-400" />
+            <button id="btnToggleKeyVis" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-zinc-400 hover:text-white px-1.5 py-1 cursor-pointer">보기</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-400 mb-1">AI 모델 선택</label>
+          <select id="apiModelSelect" class="w-full px-3 py-2.5 rounded-xl bg-[#0e1017] border border-white/15 text-sm text-white outline-none focus:border-rose-400">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (추천 · 빠르고 자연스러움)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash (안정적)</option>
+          </select>
+        </div>
+
+        <div id="apiTestResult" class="hidden px-3 py-2 rounded-xl text-xs font-semibold border"></div>
       </div>
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button id="btnClearApiKey" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-semibold cursor-pointer">키 비우기</button>
-        <button id="btnSaveApiKey" type="button" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold cursor-pointer">저장하기</button>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+        <button id="btnTestApi" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-bold border border-white/10 cursor-pointer">
+          🔌 연결 테스트
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btnClearApiKey" type="button" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-300 text-xs font-semibold cursor-pointer">키 삭제</button>
+          <button id="btnSaveApiKey" type="button" class="px-4 py-2 rounded-xl bg-[#EF2B3A] hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">저장</button>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- 토스트 알림 -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-zinc-900/95 text-white text-xs sm:text-sm font-semibold border border-white/15 shadow-2xl">
-    알림
-  </div>
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold shadow-2xl border max-w-[92vw] text-center"></div>
 
   <!-- ===================================================================== -->
-  <!-- 7. 메인 스크립트 -->
+  <!-- 8. 메인 애플리케이션 스크립트 -->
   <!-- ===================================================================== -->
   <script>
     // =========================================================================
-    // 7-1. 상수 · 테마 · 카테고리별 추천 칩 & 고퀄리티 기본 프리셋
+    // 8-1. 상수 · 6가지 비주얼 컨셉 · 4가지 레이아웃
     // =========================================================================
     const W = 1080;
     const H = 1350;
-    const FONT_SANS = "'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif";
-    const FONT_SERIF = "'Gowun Batang', Georgia, serif";
-    const STORAGE_LOGO_KEY = "moun_studio_logo_v2";
-    const STORAGE_API_KEY = "moun_studio_gemini_key_v2";
+    const FONT_KR = "'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif";
+    const STORAGE_LOGO_KEY = "moun_studio_logo_v4";
+    const STORAGE_API_KEY = "moun_studio_gemini_key_v4";
+    const STORAGE_MODEL_KEY = "moun_studio_gemini_model_v4";
 
-    const THEMES = {
-      cream: {
-        id: "cream",
-        name: "포스텔러 크림",
+    const CONCEPTS = {
+      editorial_cream: {
+        id: "editorial_cream",
+        name: "포스텔러 매거진",
         isDark: false,
         bg: "#FAF7F2",
-        bgAlt: "#F3EDE3",
+        bgAlt: "#F2EAE0",
         cardBg: "#FFFFFF",
-        text: "#1D1D22",
-        muted: "#6B6870",
-        accent: "#E63946",
-        accentSoft: "rgba(230, 57, 70, 0.10)",
-        secondary: "#D97706",
-        border: "#E8E2D9",
+        text: "#1E1B18",
+        muted: "#6E665F",
+        accent: "#E85D4A",
+        accentSoft: "rgba(232, 93, 74, 0.11)",
+        border: "#E5DDD2",
         ctaText: "#FFFFFF",
-        swatch: ["#FAF7F2", "#E63946"]
+        swatch: ["#FAF7F2", "#E85D4A"]
       },
-      midnight: {
-        id: "midnight",
-        name: "미드나잇 타로",
+      mystic_tarot: {
+        id: "mystic_tarot",
+        name: "미스틱 타로",
         isDark: true,
-        bg: "#141229",
-        bgAlt: "#1D1A3B",
-        cardBg: "rgba(33, 29, 64, 0.85)",
+        bg: "#120E24",
+        bgAlt: "#1E173B",
+        cardBg: "rgba(32, 25, 62, 0.92)",
         text: "#F8FAFC",
-        muted: "#B4B0D4",
-        accent: "#F4CE74",
-        accentSoft: "rgba(244, 206, 116, 0.14)",
-        secondary: "#C4B5FD",
-        border: "rgba(244, 206, 116, 0.28)",
-        ctaText: "#141229",
-        swatch: ["#141229", "#F4CE74"]
+        muted: "#B8B2D8",
+        accent: "#E6C27A",
+        accentSoft: "rgba(230, 194, 122, 0.14)",
+        border: "rgba(230, 194, 122, 0.38)",
+        ctaText: "#120E24",
+        swatch: ["#120E24", "#E6C27A"]
       },
-      rose: {
-        id: "rose",
-        name: "러브 로즈",
-        isDark: false,
-        bg: "#FDF2F6",
-        bgAlt: "#FCE4EC",
-        cardBg: "#FFFFFF",
-        text: "#3B0D2C",
-        muted: "#7D4A68",
-        accent: "#E11D74",
-        accentSoft: "rgba(225, 29, 116, 0.10)",
-        secondary: "#F43F5E",
-        border: "#F5D0E0",
-        ctaText: "#FFFFFF",
-        swatch: ["#FDF2F6", "#E11D74"]
-      },
-      obsidian: {
-        id: "obsidian",
-        name: "신점 먹지",
+      shinjeom_ink: {
+        id: "shinjeom_ink",
+        name: "신점 먹지·낙관",
         isDark: true,
-        bg: "#121216",
-        bgAlt: "#1A1A22",
-        cardBg: "#1B1B22",
-        text: "#F4F4F5",
-        muted: "#A1A1AA",
-        accent: "#EF233C",
-        accentSoft: "rgba(239, 35, 60, 0.15)",
-        secondary: "#F59E0B",
-        border: "rgba(239, 35, 60, 0.35)",
+        bg: "#161618",
+        bgAlt: "#221D1E",
+        cardBg: "#1F1F23",
+        text: "#F5F2EB",
+        muted: "#A8A39B",
+        accent: "#D9383A",
+        accentSoft: "rgba(217, 56, 58, 0.18)",
+        border: "rgba(217, 56, 58, 0.42)",
         ctaText: "#FFFFFF",
-        swatch: ["#121216", "#EF233C"]
+        swatch: ["#161618", "#D9383A"]
       },
-      cleanblue: {
-        id: "cleanblue",
-        name: "사주 클린블루",
+      review_chat: {
+        id: "review_chat",
+        name: "찐후기·카톡 리뷰",
         isDark: false,
-        bg: "#F1F6FC",
-        bgAlt: "#E4EEFA",
+        bg: "#F3F5F8",
+        bgAlt: "#E7ECF2",
         cardBg: "#FFFFFF",
-        text: "#0F172A",
-        muted: "#475569",
-        accent: "#2563EB",
-        accentSoft: "rgba(37, 99, 235, 0.10)",
-        secondary: "#0EA5E9",
-        border: "#D5E3F5",
+        text: "#18181B",
+        muted: "#64748B",
+        accent: "#EAB308",
+        accentSoft: "#FFE866",
+        border: "#E2E8F0",
+        ctaText: "#18181B",
+        swatch: ["#F3F5F8", "#FFE866"]
+      },
+      rose_love: {
+        id: "rose_love",
+        name: "로즈 연애타로",
+        isDark: false,
+        bg: "#FFF3F6",
+        bgAlt: "#F8E8F2",
+        cardBg: "rgba(255, 255, 255, 0.92)",
+        text: "#3D1C2E",
+        muted: "#84536E",
+        accent: "#D64F7B",
+        accentSoft: "rgba(214, 79, 123, 0.12)",
+        border: "#F2B8C6",
         ctaText: "#FFFFFF",
-        swatch: ["#F1F6FC", "#2563EB"]
+        swatch: ["#FFF3F6", "#D64F7B"]
+      },
+      midnight_neon: {
+        id: "midnight_neon",
+        name: "새벽 고민상담",
+        isDark: true,
+        bg: "#0B1120",
+        bgAlt: "#161E38",
+        cardBg: "rgba(18, 27, 48, 0.90)",
+        text: "#F1F5F9",
+        muted: "#94A3B8",
+        accent: "#38BDF8",
+        accentSoft: "rgba(56, 189, 248, 0.14)",
+        border: "rgba(129, 140, 248, 0.42)",
+        ctaText: "#0B1120",
+        swatch: ["#0B1120", "#38BDF8"]
       }
     };
 
-    const CATEGORY_META = {
-      tarot: {
-        label: "타로",
-        defaultTheme: "midnight",
-        placeholder: "예: 전 남친 연락 올까? 1~4번 골라보는 타로",
-        suggestions: [
-          "전 남친 연락 올까? 1~4번 골라보는 타로",
-          "지금 썸남의 진짜 속마음 타로",
-          "이번 달 나에게 다가올 연애운 카드 고르기",
-          "올해 이직해도 될까? 직장운 타로"
-        ]
-      },
-      saju: {
-        label: "사주",
-        defaultTheme: "cream",
-        placeholder: "예: 2027 정미년 재물운 터지는 사주 특징 4가지",
-        suggestions: [
-          "2027 정미년 대운 터지는 띠 TOP 4",
-          "돈이 저절로 붙는 재물운 사주 특징",
-          "하반기 이직·승진운이 열리는 시기",
-          "내 사주에 숨어있는 귀인 만나는 법"
-        ]
-      },
-      sinjeom: {
-        label: "신점",
-        defaultTheme: "obsidian",
-        placeholder: "예: 이번 달 반드시 거리 둬야 할 사람 유형 4가지",
-        suggestions: [
-          "재물운을 꽉 막아버리는 일상 습관 4가지",
-          "이번 달 구설수·인간관계 주의보",
-          "운이 확 트이기 직전에 나타나는 징조",
-          "절대 놓치면 안 되는 귀인의 시그널"
-        ]
-      },
-      review: {
-        label: "찐후기",
-        defaultTheme: "rose",
-        placeholder: "예: 3개월 연락 두절 전 남친, 상담 일주일 만에 연락 온 찐후기",
-        suggestions: [
-          "연락 두절 전 남친, 상담 후 5일 만에 연락 온 후기",
-          "이직 고민하다 사주 보고 연봉 20% 올린 썰",
-          "소름 돋게 상대 속마음 다 맞힌 타로 찐후기",
-          "새벽에 울다가 신점 보고 마음 정리한 후기"
-        ]
-      }
+    const LAYOUT_LABELS = {
+      tarot: "🃏 골라보는 타로",
+      list: "🏆 사주·TOP 리스트",
+      review: "💬 찐후기·스토리",
+      ox: "⚡ 신점 O·X 주의보"
     };
 
-    // 카테고리별 고퀄리티 기본 프리셋 (오프라인/즉시 렌더링용)
-    const PRESETS = {
-      tarot: [
-        {
-          slide1: {
-            kicker: "오늘의 골라보는 타로",
-            title: "그 사람,\n지금 나한테 연락할까?",
-            subtitle: "마음속에 떠오른 그 사람을 생각하며 1~4번 중 끌리는 카드를 고르세요.",
-            visualTag: "재회 · 속마음 리딩"
-          },
-          slide2: {
-            header: "번호별 카드 핵심 리딩",
-            items: [
-              { label: "01", headline: "자존심 때문에 망설이는 중", desc: "SNS는 몰래 보고 있지만 먼저 선톡할 용기가 부족한 상태예요." },
-              { label: "02", headline: "2주 안에 가벼운 안부 연락", desc: "술기운이나 사소한 핑계로 먼저 말을 걸어올 확률이 매우 높아요." },
-              { label: "03", headline: "아직은 시간과 정리가 필요", desc: "감정은 남아있지만 현실적인 고민 때문에 잠시 멈춰 서 있어요." },
-              { label: "04", headline: "새로운 국면, 먼저 다가갈 타이밍", desc: "상대도 당신의 반응을 기다리는 중! 가벼운 시그널이 통합니다." }
-            ]
-          },
-          slide3: {
-            header: "재회·연락운을 당기는 실전 팁",
-            highlightQuote: "기다리기만 하면 타이밍이 어긋나요.\n지금 상대의 감정 온도를 아는 게 핵심입니다.",
-            points: [
-              "밤늦은 장문 카톡보다 담백한 일상 공유가 훨씬 효과적이에요.",
-              "상대의 프사·상태메시지 변화에 과하게 반응하지 마세요.",
-              "이번 주 목~토요일 사이, 예상치 못한 접점이 생길 흐름입니다."
-            ]
-          },
-          slide4: {
-            kicker: "나만의 1:1 정밀 타로 상담",
-            title: "우리 둘만의 정확한 연락 시기,\n지금 바로 확인해 보세요",
-            benefits: [
-              "신규 가입 즉시 10,000코인 무료 지급",
-              "첫 충전 시 최대 50% 추가 보너스 혜택",
-              "24시간 타로·사주·신점 1:1 실시간 전화상담"
-            ],
-            ctaButton: "프로필 링크에서 무료 10,000코인 받기"
-          },
-          caption: "마음속에 떠오른 그 사람, 지금 나에게 연락하고 싶을까? 🔮\n댓글로 고른 번호를 남기고 저장해 두세요!\n\n제너럴 리딩은 큰 흐름만 보여줄 뿐, 두 사람의 정확한 속마음과 연락 타이밍은 1:1 리딩에서 확연히 달라집니다.\n\n🎁 지금 모두의 운세 모운(moun.co.kr) 신규 가입 시\n✔️ 상담 무료 10,000코인 즉시 지급\n✔️ 첫 충전 시 최대 50% 추가 보너스\n\n👉 프로필 링크에서 지금 바로 확인해 보세요!\n\n#골라보는타로 #재회타로 #속마음타로 #연애운 #전남친연락 #전화타로 #모두의운세 #모운"
+    // =========================================================================
+    // 8-2. 12종 고퀄리티 내장 프리셋 (타로3 / 사주3 / 신점3 / 찐후기3)
+    // =========================================================================
+    const PRESETS = [
+      // TAROT 1
+      {
+        category: "tarot", layout: "tarot",
+        slide1: { eyebrow: "오늘의 골라보는 타로", title: "그 사람,\n지금 나한테 연락할까?", subtitle: "마음속에 떠오른 그 사람을 생각하며 1~4번 중 끌리는 카드를 고르세요.", badge: "재회 · 속마음 리딩" },
+        slide2: {
+          title: "번호별 카드 핵심 키워드",
+          items: [
+            { label: "01", headline: "자존심 때문에 망설이는 중", desc: "SNS는 몰래 보고 있지만 먼저 선톡할 용기가 부족한 상태예요." },
+            { label: "02", headline: "2주 안에 가벼운 안부 연락", desc: "사소한 핑계나 밤늦은 시간에 먼저 말을 걸어올 확률이 높아요." },
+            { label: "03", headline: "아직은 시간과 정리가 필요", desc: "감정은 남아있지만 현실적인 고민 때문에 잠시 멈춰 서 있어요." },
+            { label: "04", headline: "먼저 다가갈 결정적 타이밍", desc: "상대도 당신의 반응을 기다리는 중! 가벼운 시그널이 통합니다." }
+          ]
         },
-        {
-          slide1: {
-            kicker: "썸남·썸녀 속마음 타로",
-            title: "이 사람,\n나한테 진짜 진심일까?",
-            subtitle: "애매한 태도 때문에 헷갈린다면 직감으로 카드 한 장을 선택해 보세요.",
-            visualTag: "썸 · 호감도 체크"
-          },
-          slide2: {
-            header: "카드가 말해주는 상대의 속마음",
-            items: [
-              { label: "01", headline: "이미 호감도 80% 이상", desc: "표현이 서툴 뿐, 당신과 대화할 때마다 설렘을 크게 느끼고 있어요." },
-              { label: "02", headline: "조심스럽게 간 보는 단계", desc: "과거 연애 상처 때문에 확신이 설 때까지 천천히 다가가는 중이에요." },
-              { label: "03", headline: "당신의 확신을 기다리는 중", desc: "상대도 '나만 좋아하는 건가?' 고민 중! 살짝 호감을 티 내주세요." },
-              { label: "04", headline: "가벼운 호기심, 선 긋기 필요", desc: "아직 깊은 진심보다는 편한 사이로 두고 싶어 하는 흐름이 보여요." }
-            ]
-          },
-          slide3: {
-            header: "썸에서 연인으로 넘어가는 포인트",
-            highlightQuote: "밀당보다 중요한 건 '타이밍'.\n상대가 마음을 여는 결정적 순간을 잡으세요.",
-            points: [
-              "답장 속도에 일희일비하기보다 만났을 때의 눈빛과 태도를 보세요.",
-              "가벼운 칭찬 한 마디가 상대의 방어벽을 단번에 허뭅니다.",
-              "이번 주말 짧은 티타임이나 저녁 약속을 먼저 제안해 보세요."
-            ]
-          },
-          slide4: {
-            kicker: "속마음 1:1 정밀 리딩",
-            title: "애매한 썸 끝내고 싶다면,\n전문 타로 마스터에게 물어보세요",
-            benefits: [
-              "신규 가입 즉시 10,000코인 무료 지급",
-              "첫 충전 시 최대 50% 추가 보너스 혜택",
-              "24시간 검증된 타로·사주 전문가 상시대기"
-            ],
-            ctaButton: "프로필 링크에서 10,000코인 받기"
-          },
-          caption: "요즘 유독 헷갈리는 그 사람, 나한테 진짜 마음이 있는 걸까? 💌\n직감으로 1~4번 중 하나를 골라 결과를 확인해 보세요!\n\n두 사람의 정확한 궁합과 고백 타이밍이 궁금하다면, 모두의 운세 모운에서 1:1로 속 시원하게 풀어보세요.\n\n👉 프로필 링크에서 신규 가입 10,000코인 무료 받기\n\n#썸타로 #속마음타로 #연애타로 #타로상담 #전화타로 #모두의운세 #모운"
-        }
-      ],
-      saju: [
-        {
-          slide1: {
-            kicker: "2027 정미년 사주 리포트",
-            title: "내년 인생 역전,\n재물운 터지는 사주 특징",
-            subtitle: "2027년 붉은 양의 해, 돈의 흐름이 확 바뀌는 사람들의 공통점 4가지",
-            visualTag: "2027 정미년 · 재물운"
-          },
-          slide2: {
-            header: "2027년 돈이 붙는 4가지 흐름",
-            items: [
-              { label: "01", headline: "문서운·계약운이 열리는 해", desc: "이직, 부동산, 프리랜서 계약 등 서류로 묶이는 큰 수익이 들어옵니다." },
-              { label: "02", headline: "귀인을 통한 뜻밖의 기회", desc: "혼자 애쓰기보다 주변 지인·동료의 소개로 좋은 판이 열립니다." },
-              { label: "03", headline: "묵혀둔 실력이 돈이 되는 시기", desc: "지난 2년간 쌓아온 경력과 노하우가 드디어 보상으로 돌아옵니다." },
-              { label: "04", headline: "부수입·사이드 프로젝트 대길", desc: "본업 외의 작은 시도가 예상보다 큰 현금 흐름으로 이어집니다." }
-            ]
-          },
-          slide3: {
-            header: "재물운을 내 것으로 만드는 사주 팁",
-            highlightQuote: "운이 들어올 때 가만히 있으면 스쳐 지나가요.\n내 대운이 열리는 '달'을 미리 알아야 합니다.",
-            points: [
-              "상반기에는 새로운 판을 벌이고, 하반기에는 수확에 집중하세요.",
-              "충동적인 단기 투자보다 실속 있는 계약과 커리어 확장이 유리합니다.",
-              "같은 띠라도 태어난 월·일·시에 따라 대박 월은 완전히 달라집니다."
-            ]
-          },
-          slide4: {
-            kicker: "2027 신년운세 1:1 정밀 사주",
-            title: "내 생년월일시 기준,\n2027년 대박 시기는 몇 월일까?",
-            benefits: [
-              "신규 가입 즉시 10,000코인 무료 지급",
-              "첫 충전 시 최대 50% 추가 보너스 혜택",
-              "24시간 사주·타로·신점 1:1 전화상담"
-            ],
-            ctaButton: "프로필 링크에서 신년운세 확인하기"
-          },
-          caption: "다가오는 2027년 정미년, 내 재물운은 언제 터질까요? 📜✨\n저장해 두고 내년 계획을 미리 세워보세요!\n\n뻔한 띠별 운세가 아니라 내 생년월일시 기준 정확한 월별 재물·이직·연애운을 알고 싶다면?\n\n🎁 모두의 운세 모운(moun.co.kr) 신규 혜택\n✔️ 가입 즉시 10,000코인 무료 지급\n✔️ 첫 충전 시 최대 50% 보너스\n\n👉 프로필 링크에서 지금 바로 확인하세요!\n\n#2027신년운세 #정미년 #사주상담 #재물운 #전화사주 #신년운세 #모두의운세 #모운"
-        }
-      ],
-      sinjeom: [
-        {
-          slide1: {
-            kicker: "신점 팩트폭격 주의보",
-            title: "재물운을 꽉 막는\n일상 속 최악의 습관 4",
-            subtitle: "열심히 사는데 돈이 자꾸 새고 있다면, 지금 이 4가지부터 당장 끊으세요.",
-            visualTag: "액운 차단 · 개운법"
-          },
-          slide2: {
-            header: "복이 달아나는 4가지 시그널",
-            items: [
-              { label: "01", headline: "현관에 쌓인 안 신는 신발", desc: "복이 들어오는 첫 관문이 막혀 있으면 귀인운과 금전운이 멈춥니다." },
-              { label: "02", headline: "습관적인 '돈 없다' 말버릇", desc: "말에는 기운이 실립니다. 부정적인 말은 스스로 운의 크기를 줄입니다." },
-              { label: "03", headline: "에너지 빨아먹는 인연 유지", desc: "만나고 나면 기운 빠지는 사람과 억지로 만나면 내 복까지 흘러갑니다." },
-              { label: "04", headline: "깨지거나 고장 난 물건 방치", desc: "금이 간 컵, 멈춘 시계는 정체된 기운을 집 안에 가둬둡니다." }
-            ]
-          },
-          slide3: {
-            header: "막힌 운을 뚫는 오늘의 개운법",
-            highlightQuote: "운이 풀리기 직전엔 반드시 '비움'이 먼저입니다.\n오늘 딱 한 가지만 정리해도 기운이 달라집니다.",
-            points: [
-              "오늘 저녁 현관 바닥을 닦고 안 신는 신발 2켤레만 정리해 보세요.",
-              "지갑 속 오래된 영수증을 비우고 지폐 방향을 가지런히 맞추세요.",
-              "답답한 일이 계속 꼬인다면 지금 내게 들어온 살(煞)과 시기를 점검하세요."
-            ]
-          },
-          slide4: {
-            kicker: "속 시원한 1:1 영점·신점 상담",
-            title: "요즘 유독 일이 안 풀린다면,\n지금 막힌 원인을 정확히 짚어보세요",
-            benefits: [
-              "신규 가입 즉시 10,000코인 무료 지급",
-              "첫 충전 시 최대 50% 추가 보너스 혜택",
-              "24시간 검증된 신점·사주·타로 전문가 대기"
-            ],
-            ctaButton: "프로필 링크에서 무료 10,000코인 받기"
-          },
-          caption: "열심히 사는데 왜 자꾸 돈이 새고 일이 꼬일까? ⚡\n혹시 나도 모르게 복을 막는 습관을 가지고 있진 않은지 체크해 보세요!\n\n답답한 흐름의 원인과 딱 맞는 해결책이 궁금하다면, 모두의 운세 모운에서 1:1로 속 시원하게 물어보세요.\n\n👉 프로필 링크에서 신규 가입 10,000코인 무료 받기\n\n#신점 #전화신점 #개운법 #재물운 #운세상담 #모두의운세 #모운"
-        }
-      ],
-      review: [
-        {
-          slide1: {
-            kicker: "모운 실제 상담 찐후기",
-            title: "3개월 연락 두절 전 남친,\n상담 5일 만에 연락 왔어요",
-            subtitle: "\"선생님이 말씀하신 날짜에 진짜 카톡이 와서 소름 돋았어요...\"",
-            visualTag: "★★★★★ 5.0 실제 후기"
-          },
-          slide2: {
-            header: "상담 당시 상황과 놀라운 적중",
-            items: [
-              { label: "상황", headline: "차단까지 당했던 막막한 이별", desc: "3개월 동안 아무 소식 없어서 이제 정말 끝인가 싶었던 상태였어요." },
-              { label: "리딩", headline: "성향과 속마음을 정확히 짚어냄", desc: "말하지도 않았는데 전 남친 성격이랑 싸운 이유를 그대로 맞추셨어요." },
-              { label: "예측", headline: "\"이번 주 금요일 밤 연락 와요\"", desc: "먼저 연락하지 말고 프사만 가볍게 바꾸라고 구체적으로 알려주셨어요." },
-              { label: "결과", headline: "정확히 5일 뒤 새벽에 온 장문", desc: "진짜 금요일 밤에 보고 싶었다고 연락 와서 지금 다시 잘 만나고 있어요!" }
-            ]
-          },
-          slide3: {
-            header: "내담자님이 꼽은 가장 좋았던 점",
-            highlightQuote: "\"무조건 된다는 희망고문이 아니라,\n지금 제가 해야 할 행동을 딱 집어주셔서 좋았어요.\"",
-            points: [
-              "답답할 때마다 새벽에도 바로 전화 연결돼서 마음이 놓였어요.",
-              "가입할 때 받은 무료 10,000코인으로 부담 없이 첫 상담을 시작했어요.",
-              "고민이 길어져 첫 충전했는데 50% 보너스까지 받아서 가성비 최고였어요."
-            ]
-          },
-          slide4: {
-            kicker: "혼자 앓지 말고 지금 물어보세요",
-            title: "수많은 후기가 증명하는 모운,\n오늘 내 고민도 시원하게 풀어보세요",
-            benefits: [
-              "신규 가입 즉시 10,000코인 무료 지급",
-              "첫 충전 시 최대 50% 추가 보너스 혜택",
-              "24시간 타로·사주·신점 1:1 실시간 전화상담"
-            ],
-            ctaButton: "프로필 링크에서 무료 상담 시작하기"
-          },
-          caption: "혼자 밤새 고민하다가 용기 내서 받아본 1:1 상담, 진짜 소름 돋는 찐후기 💬✨\n\n연애, 재회, 이직, 재물 고민까지.\n혼자 끙끙 앓지 말고 지금 바로 검증된 선생님과 이야기해 보세요.\n\n🎁 모두의 운세 모운(moun.co.kr) 신규 혜택\n✔️ 가입 즉시 10,000코인 무료 지급\n✔️ 첫 충전 시 최대 50% 보너스\n\n👉 프로필 링크에서 지금 바로 확인하세요!\n\n#타로후기 #사주후기 #재회후기 #전화타로 #전화사주 #모두의운세 #모운"
-        }
-      ]
+        slide3: {
+          title: "재회·연락운을 당기는 실전 팁",
+          quote: "기다리기만 하면 타이밍이 어긋나요.\n지금 상대의 감정 온도를 아는 게 핵심입니다.",
+          points: [
+            "밤늦은 장문 카톡보다 담백한 일상 공유가 훨씬 효과적이에요.",
+            "상대의 프사·상태메시지 변화에 과하게 반응하지 마세요.",
+            "이번 주 목~토요일 사이, 예상치 못한 접점이 생길 흐름입니다."
+          ]
+        },
+        slide4: { eyebrow: "2027 신년운세 · 1:1 정밀 타로", title: "우리 둘만의 정확한 연락 시기,\n지금 바로 확인해 보세요", ctaButton: "프로필 링크에서 무료 코인 받기 →" },
+        caption: "마음속에 떠오른 그 사람, 지금 나에게 연락하고 싶을까? 🔮\n댓글로 고른 번호를 남기고 저장해 두세요!\n\n제너럴 리딩은 큰 흐름만 보여줄 뿐, 두 사람의 정확한 속마음과 연락 타이밍은 1:1 리딩에서 확연히 달라집니다.\n\n🎁 모두의 운세 모운(moun.co.kr)\n✔️ 신규 가입 즉시 10,000코인 무료 지급\n✔️ 첫 충전 시 최대 50% 추가 보너스\n\n👉 프로필 링크에서 지금 바로 확인해 보세요!\n\n#골라보는타로 #재회타로 #속마음타로 #연애운 #전화타로 #모두의운세 #모운"
+      },
+      // TAROT 2
+      {
+        category: "tarot", layout: "tarot",
+        slide1: { eyebrow: "썸남·썸녀 속마음 타로", title: "이 사람,\n나한테 진짜 진심일까?", subtitle: "애매한 태도 때문에 헷갈린다면 직감으로 카드 한 장을 선택해 보세요.", badge: "썸 · 호감도 체크" },
+        slide2: {
+          title: "카드가 말해주는 상대의 속마음",
+          items: [
+            { label: "01", headline: "이미 호감도 80% 이상", desc: "표현이 서툴 뿐, 당신과 대화할 때마다 설렘을 크게 느끼고 있어요." },
+            { label: "02", headline: "조심스럽게 간 보는 단계", desc: "과거 연애 상처 때문에 확신이 설 때까지 천천히 다가가는 중이에요." },
+            { label: "03", headline: "당신의 확신을 기다리는 중", desc: "상대도 '나만 좋아하는 건가?' 고민 중! 살짝 호감을 티 내주세요." },
+            { label: "04", headline: "가벼운 호기심, 선 긋기 필요", desc: "아직 깊은 진심보다는 편한 사이로 두고 싶어 하는 흐름이 보여요." }
+          ]
+        },
+        slide3: {
+          title: "썸에서 연인으로 넘어가는 포인트",
+          quote: "밀당보다 중요한 건 '타이밍'.\n상대가 마음을 여는 결정적 순간을 잡으세요.",
+          points: [
+            "답장 속도에 일희일비하기보다 만났을 때의 눈빛과 태도를 보세요.",
+            "가벼운 칭찬 한 마디가 상대의 방어벽을 단번에 허뭅니다.",
+            "이번 주말 짧은 티타임이나 저녁 약속을 먼저 제안해 보세요."
+          ]
+        },
+        slide4: { eyebrow: "속마음 1:1 정밀 리딩", title: "애매한 썸 끝내고 싶다면,\n전문 타로 마스터에게 물어보세요", ctaButton: "프로필 링크에서 무료 코인 받기 →" },
+        caption: "요즘 유독 헷갈리는 그 사람, 나한테 진짜 마음이 있는 걸까? 💌\n직감으로 1~4번 중 하나를 골라 결과를 확인해 보세요!\n\n👉 프로필 링크에서 신규 가입 10,000코인 무료 받기\n\n#썸타로 #속마음타로 #연애타로 #타로상담 #전화타로 #모두의운세 #모운"
+      },
+      // TAROT 3
+      {
+        category: "tarot", layout: "tarot",
+        slide1: { eyebrow: "직장·이직운 타로", title: "지금 퇴사·이직,\n움직여도 될 타이밍일까?", subtitle: "버틸지 옮길지 고민된다면 1~4번 카드 중 마음이 가는 번호를 고르세요.", badge: "이직 · 커리어 리딩" },
+        slide2: {
+          title: "카드별 직장·이직 흐름",
+          items: [
+            { label: "01", headline: "상반기 내 좋은 제안 도착", desc: "이력서만 열어둬도 예상치 못한 곳에서 스카우트 연락이 올 운이에요." },
+            { label: "02", headline: "지금은 실력 쌓고 3개월 뒤", desc: "당장 옮기면 조건이 아쉽습니다. 조금만 준비해서 연봉을 높여 가세요." },
+            { label: "03", headline: "현 직장 내 포지션 변화", desc: "퇴사보다는 부서 이동이나 새 프로젝트로 돌파구가 열리는 흐름이에요." },
+            { label: "04", headline: "과감한 결단이 돈이 되는 운", desc: "이미 마음이 떠났다면 미루지 마세요. 새 환경에서 성과가 터집니다." }
+          ]
+        },
+        slide3: {
+          title: "연봉 올리는 이직 타이밍 전략",
+          quote: "지쳐서 도망치는 이직은 반복돼요.\n운이 열리는 달에 움직여야 조건이 달라집니다.",
+          points: [
+            "지인 추천이나 레퍼런스 경로에서 가장 좋은 조건이 들어옵니다.",
+            "면접에서는 겸손함보다 구체적인 수치 성과를 강조하세요.",
+            "계약서 사인 전, 나에게 유리한 달인지 꼭 한 번 점검해 보세요."
+          ]
+        },
+        slide4: { eyebrow: "2027 커리어 · 이직운 1:1 상담", title: "내 이직 대박 타이밍,\n전문가와 1:1로 정확히 짚어보세요", ctaButton: "프로필 링크에서 무료 코인 받기 →" },
+        caption: "이직할까, 버틸까 매일 고민된다면? 💼🔮\n직감으로 고른 카드 번호를 댓글로 남겨보세요!\n\n👉 프로필 링크에서 신규 가입 10,000코인 무료 받기\n\n#이직타로 #직장운 #퇴사운 #타로상담 #전화타로 #모두의운세 #모운"
+      },
+      // SAJU 1
+      {
+        category: "saju", layout: "list",
+        slide1: { eyebrow: "2027 정미년 사주 리포트", title: "2027년 대운 터지는\n황금 띠 TOP 4", subtitle: "내년 가장 강하게 상승 기류를 타는 4개 띠와 핵심 대박 월 공개", badge: "2027 정미년 대운" },
+        slide2: {
+          title: "2027 정미년 최고 상승 띠 4선",
+          items: [
+            { label: "말띠", headline: "7월 전성기 · 귀인 합운 상승", desc: "막혔던 일이 술술 풀리고 원하던 목표를 손에 쥐는 최고의 해입니다." },
+            { label: "토끼띠", headline: "5월 재물 폭발 · 문서운 대길", desc: "계약·이직·자산 증식 등 실질적인 금전 성과가 크게 들어옵니다." },
+            { label: "돼지띠", headline: "12월 큰 수확 · 노력의 보상", desc: "그동안 묵묵히 쌓아온 실력이 인정받아 연말까지 상승세가 이어집니다." },
+            { label: "호랑이띠", headline: "3월 이동운 · 과감한 도약", desc: "새로운 환경과 도전에서 뜻밖의 기회와 명예를 얻게 됩니다." }
+          ]
+        },
+        slide3: {
+          title: "내 사주에 대운을 100% 담는 법",
+          quote: "같은 띠라도 태어난 달과 시간에 따라\n운의 방향은 180도 달라집니다.",
+          points: [
+            "대운이 들어오는 해에는 미뤄뒀던 자격증·이직·계약을 실행하세요.",
+            "인간관계 폭이 넓어지므로 내 편이 될 귀인을 빠르게 구분해야 합니다.",
+            "조심해야 할 달을 미리 알면 불필요한 손실을 완벽히 막을 수 있어요."
+          ]
+        },
+        slide4: { eyebrow: "2027 정미년 1:1 정밀 신년운세", title: "내 띠가 없어도 걱정 마세요!\n내 생년월일시 대박 월 확인하기", ctaButton: "프로필 링크에서 무료 코인 받기 →" },
+        caption: "2027년 정미년, 인생 역전 대운이 터지는 띠 TOP 4! 🏆\n내 띠나 친구·연인 띠가 있다면 지금 바로 공유해 보세요!\n\n👉 프로필 링크에서 신규 가입 10,000코인 무료 받기\n\n#2027신년운세 #정미년 #띠별운세 #사주상담 #전화사주 #모두의운세 #모운"
+      },
+      // SAJU 2
+      {
+        category: "saju", layout: "list",
+        slide1: { eyebrow: "2027 재물운 사주 분석", title: "내년 인생 역전,\n재물운 터지는 사주 특징", subtitle: "2027년 붉은 양의 해, 돈의 흐름이 확 바뀌는 사람들의 공통점 4가지", badge: "2027 재물·문서운" },
+        slide2: {
+          title: "2027년 돈이 붙는 4가지 흐름",
+          items: [
+            { label: "TOP 1", headline: "문서운·계약운이 열리는 해", desc: "이직, 부동산, 프리랜서 계약 등 서류로 묶이는 큰 수익이 들어옵니다." },
+            { label: "TOP 2", headline: "귀인을 통한 뜻밖의 기회", desc: "혼자 애쓰기보다 주변 지인·동료의 소개로 좋은 판이 열립니다." },
+            { label: "TOP 3", headline: "묵혀둔 실력이 돈이 되는 시기", desc: "지난 2년간 쌓아온 경력과 노하우가 드디어 보상으로 돌아옵니다." },
+            { label: "TOP 4", headline: "부수입·사이드 프로젝트 대길", desc: "본업 외의 작은 시도가 예상보다 큰 현금 흐름으로 이어집니다." }
+          ]
+        },
+        slide3: {
+          title: "재물운을 내 것으로 만드는 사주 팁",
+          quote: "운이 들어올 때 가만히 있으면 스쳐 지나가요.\n내 대운이 열리는 '달'을 미리 알아야 합니다.",
+          points: [
+            "상반기에는 새로운 판을 벌이고, 하반기에는 수확에 집중하세요.",
+            "충동적인 단기 투자보다 실속 있는 계약과 커리어 확장이 유리합니다.",
+            "같은 띠라도 태어난 월·일·시에 따라 대박 월은 완전히 달라집니다."
+          ]
+        },
+        slide4: { eyebrow: "2027 신년운세 1:1 정밀 사주", title: "내 생년월일시 기준,\n2027년 대박 시기는 몇 월일까?", ctaButton: "프로필 링크에서 무료 코인 받기 →" },
+        caption: "다가오는 2027년 정미년, 내 재물운은 언제 터질까요? 📜✨\n저장해 두고 내년 계획을 미리 세워보세요!\n\n👉 프로필 링크에서 신규 가입 10,000코인 무료 받기\n\n#2027신년운세 #재물운 #사주풀이 #전화사주 #모두의운세 #모운"
+      },
+      // SAJU 3
+      {
+        category: "saju", layout: "list",
+        slide1: { eyebrow: "사주로 보는 귀인운", title: "내 사주 속 '귀인',\n어디서 어떻게 만날까?", subtitle: "인생의 방향을 바꿔주는 귀인이 다가올 때 나타나는 사주 시그널", badge: "천을귀인 · 인연운" },
+        slide2: {
+          title: "귀인이 들어오는 4가지 통로",
+          items: [
+            { label: "01", headline: "오래된 지인의 뜻밖의 연락", desc: "갑자기 안부를 물어오는 옛 동료나 선배가 핵심 정보를 가져옵니다." },
+            { label: "02", headline: "새로운 모임·배움의 자리", desc: "평소 안 가던 스터디나 취미 모임에서 평생 갈 인연을 만납니다." },
+            { label: "03", headline: "소모적인 인연 정리 후 유입", desc: "만나고 나면 지치는 인연을 비워내야 진짜 귀인이 들어올 자리가 생겨요." },
+            { label: "04", headline: "작은 호의를 열린 마음으로 수용", desc: "사소한 제안을 가볍게 넘기지 않을 때 큰 기회가 연결됩니다." }
+          ]
+        },
+        slide3: {
+          title: "귀인운을 끌어당기는 실전 사주 팁",
+          quote: "귀인은 화려하게 나타나지 않아요.\n평범한 대화 속에서 기회를 건넵니다.",
+          points: [
+            "내 사주에 부족한 오행의 색상을 소품으로 활용하면 인연운이 트입니다.",
+            "올해 나에게 귀인이 들어오는 방향과 시기를 미리 체크해 두세요.",
+            "먼저 작은 도움을 베풀면 몇 배의 복으로 되돌아오는 흐름입니다."
+          ]
+        },
+        slide4: { eyebrow: "내 사주 귀인운 1:1 정밀 풀이", title: "올해 나를 도와줄 귀인은 누구일까?\n지금 바로 사주로 확인해 보세요", ctaButton: "프로필 링크에서 무료 코인 받기 →" },
+        caption: "인생이 풀릴 때는 반드시 '귀인'이 먼저 나타납니다 ✨\n내 사주에 귀인이 들어오는 시기와 특징, 지금 확인해 보세요!\n\n👉 프로필 링크에서 신규 가입 10,000코인 무료 받기\n\n#귀인운 #천을귀인 #사주풀이 #전화사주 #모두의운세 #모운"
+      },
+      // SINJEOM 1
+      {
+        category: "sinjeom", layout: "ox",
+        slide1: { eyebrow: "신점 팩트폭격 주의보", title: "재물운을 꽉 막는\n일상 속 최악의 습관 4", subtitle: "열심히 사는데 돈이 자꾸 새고 있다면, 지금 이 4가지부터 당장 끊으세요.", badge: "액운 차단 · 개운법" },
+        slide2: {
+          title: "복이 달아나는 4가지 시그널",
+          items: [
+            { label: "X", headline: "현관에 쌓인 안 신는 신발", desc: "복이 들어오는 첫 관문이 막혀 있으면 귀인운과 금전운이 멈춥니다." },
+            { label: "X", headline: "습관적인 '돈 없다' 말버릇", desc: "말에는 기운이 실립니다. 부정적인 말은 스스로 운의 크기를 줄입니다." },
+            { label: "X", headline: "에너지 빨아먹는 인연 유지", desc: "만나고 나면 기운 빠지는 사람과 억지로 만나면 내 복까지 흘러갑니다." },
+            { label: "X", headline: "깨지거나 고장 난 물건 방치", desc: "금이 간 컵, 멈춘 시계는 정체된 기운을 집 안에 가둬둡니다." }
+          ]
+        },
+        slide3: {
+          title: "막힌 운을 뚫는 오늘의 개운법",
+          quote: "운이 풀리기 직전엔 반드시 '비움'이 먼저입니다.\n오늘 딱 한 가지만 정리해도 기운이 달라집니다.",
+          points: [
+            "오늘 저녁 현관 바닥을 닦고 안 신는 신발 2켤레만 정리해 보세요.",
+            "지갑 속 오래된 영수증을 비우고 지폐 방향을 가지런히 맞추세요.",
+            "답답한 일이 계속 꼬인다면 지금 내게 들어온 시기와 흐름을 점검하세요."
+          ]
+        },
+        slide4: { eyebrow: "속 시원한 1:1 영점·신점 상담", title: "요즘 유독 일이 안 풀린다면,\n지금 막힌 원인을 정확히 짚어보세요", ctaButton: "프로필 링크에서 무료 코인 받기 →" },
+        caption: "열심히 사는데 왜 자꾸 돈이 새고 일이 꼬일까? ⚡\n혹시 나도 모르게 복을 막는 습관을 가지고 있진 않은지 체크해 보세요!\n\n👉 프로필 링크에서 신규 가입 10,000코인 무료 받기\n\n#신점 #전화신점 #개운법 #재물운 #모두의운세 #모운"
+      },
+      // SINJEOM 2
+      {
+        category: "sinjeom", layout: "ox",
+        slide1: { eyebrow: "대운 직전 징조", title: "운이 확 트이기 직전,\n반드시 나타나는 징조 4", subtitle: "요즘 갑자기 이런 일이 생겼다면, 곧 큰 복이 들어올 신호입니다.", badge: "대운 징조 · 길운" },
+        slide2: {
+          title: "곧 운이 풀린다는 4가지 신호",
+          items: [
+            { label: "O", headline: "갑자기 주변 정리가 하고 싶어진다", desc: "새로운 기운을 받아들이기 위해 무의식이 묵은 에너지를 비우는 중입니다." },
+            { label: "O", headline: "안 맞던 인연이 자연스레 멀어진다", desc: "억지로 잡지 마세요. 더 좋은 귀인이 들어오기 위한 자리 비움입니다." },
+            { label: "O", headline: "얼굴빛이 맑아지고 잠이 깊어진다", desc: "막혔던 기운이 순환하기 시작하면 컨디션과 인상이 먼저 바뀝니다." },
+            { label: "O", headline: "우연한 기회와 제안이 겹쳐 온다", desc: "작은 행운이 연속으로 보이면 큰 대운의 문이 열렸다는 신호예요." }
+          ]
+        },
+        slide3: {
+          title: "들어오는 대운을 놓치지 않으려면",
+          quote: "변화가 두려워 예전 자리에 머물면\n모처럼 온 대운도 그대로 지나쳐 갑니다.",
+          points: [
+            "갑작스러운 변화나 이별을 나쁜 징조로만 보지 마세요.",
+            "새로운 제안이 왔을 때 3일 안에 결단하는 추진력이 필요합니다.",
+            "지금 내 운의 변곡점이 정확히 언제인지 1:1로 확인해 보세요."
+          ]
+        },
+        slide4: { eyebrow: "2027 대운 · 1:1 신점 상담", title: "지금 내게 들어온 기운,\n길운인지 주의할 시기인지 확인하세요", ctaButton: "프로필 링크에서 무료 코인 받기 →" },
+        caption: "요즘 갑자기 주변이 정리되거나 묘한 변화가 느껴지나요? ⚡✨\n운이 확 트이기 직전에 나타나는 4가지 징조를 체크해 보세요!\n\n👉 프로필 링크에서 신규 가입 10,000코인 무료 받기\n\n#대운징조 #신점상담 #전화신점 #개운법 #모두의운세 #모운"
+      },
+      // SINJEOM 3
+      {
+        category: "sinjeom", layout: "ox",
+        slide1: { eyebrow: "인간관계·구설수 주의보", title: "이번 달 반드시\n거리 둬야 할 사람 유형", subtitle: "내 복을 갉아먹고 구설을 만드는 사람, 딱 4가지만 기억하세요.", badge: "구설수 차단 · 주의보" },
+        slide2: {
+          title: "지금 당장 경계해야 할 4가지 유형",
+          items: [
+            { label: "X", headline: "남의 비밀을 쉽게 옮기는 사람", desc: "내 이야기도 다른 곳에서 부풀려져 구설수의 씨앗이 됩니다." },
+            { label: "X", headline: "내 좋은 소식에 표정 굳는 사람", desc: "진심으로 축하해 주지 않는 인연은 내 상승 기운을 꺾습니다." },
+            { label: "X", headline: "돈·부탁할 때만 연락 오는 사람", desc: "기운을 일방적으로 빨아가는 관계는 단호하게 선을 그어야 해요." },
+            { label: "O", headline: "묵묵히 응원해 주는 단 한 사람", desc: "넓은 인맥보다 내 기운을 지켜주는 진짜 내 편에 집중하세요." }
+          ]
+        },
+        slide3: {
+          title: "구설수와 악연을 피하는 처세술",
+          quote: "모두에게 좋은 사람이 되려 할수록\n내 운과 에너지는 빠르게 바닥납니다.",
+          points: [
+            "중요한 계획(이직·계약·연애)은 성사되기 전까지 비밀로 지키세요.",
+            "불편한 자리는 억지로 나가지 말고 정중히 거절하는 게 복입니다.",
+            "직장·대인관계가 유독 꼬인다면 지금 내 인연운 흐름을 점검하세요."
+          ]
+        },
+        slide4: { eyebrow: "인간관계 · 대인운 1:1 신점", title: "지금 내 곁의 그 사람,\n귀인일까 악연일까 정확히 확인하세요", ctaButton: "프로필 링크에서 무료 코인 받기 →" },
+        caption: "이유 없이 기운이 빠지고 구설에 휘말린다면? ⚡\n내 복을 갉아먹는 사람 유형 4가지를 지금 체크해 보세요!\n\n👉 프로필 링크에서 신규 가입 10,000코인 무료 받기\n\n#구설수 #인간관계운 #신점 #전화신점 #모두의운세 #모운"
+      },
+      // REVIEW 1
+      {
+        category: "review", layout: "review",
+        slide1: { eyebrow: "모운 실제 상담 찐후기", title: "3개월 연락 두절 전 남친,\n상담 5일 만에 연락 왔어요", subtitle: "\"선생님이 말씀하신 날짜에 진짜 카톡이 와서 소름 돋았어요...\"", badge: "★★★★★ 5.0 실제 후기" },
+        slide2: {
+          title: "상담 당시 상황과 놀라운 적중",
+          items: [
+            { label: "상황", headline: "차단까지 당했던 막막한 이별", desc: "3개월 동안 아무 소식 없어서 이제 정말 끝인가 싶었던 상태였어요." },
+            { label: "리딩", headline: "성향과 속마음을 정확히 짚어냄", desc: "말하지도 않았는데 전 남친 성격이랑 싸운 이유를 그대로 맞추셨어요." },
+            { label: "예측", headline: "\"이번 주 금요일 밤 연락 와요\"", desc: "먼저 연락하지 말고 프사만 가볍게 바꾸라고 구체적으로 알려주셨어요." },
+            { label: "결과", headline: "정확히 5일 뒤 새벽에 온 장문", desc: "진짜 금요일 밤에 보고 싶었다고 연락 와서 지금 다시 잘 만나고 있어요!" }
+          ]
+        },
+        slide3: {
+          title: "내담자님이 꼽은 가장 좋았던 점",
+          quote: "\"무조건 된다는 희망고문이 아니라,\n지금 제가 해야 할 행동을 딱 집어주셔서 좋았어요.\"",
+          points: [
+            "답답할 때마다 새벽에도 바로 전화 연결돼서 마음이 놓였어요.",
+            "가입할 때 받은 무료 10,000코인으로 부담 없이 첫 상담을 시작했어요.",
+            "고민이 길어져 첫 충전했는데 50% 보너스까지 받아서 가성비 최고였어요."
+          ]
+        },
+        slide4: { eyebrow: "혼자 앓지 말고 지금 물어보세요", title: "수많은 후기가 증명하는 모운,\n오늘 내 고민도 시원하게 풀어보세요", ctaButton: "프로필 링크에서 무료 코인 받기 →" },
+        caption: "혼자 밤새 고민하다가 용기 내서 받아본 1:1 상담, 진짜 소름 돋는 찐후기 💬✨\n\n👉 프로필 링크에서 신규 가입 10,000코인 무료 받기\n\n#타로후기 #사주후기 #재회후기 #전화타로 #모두의운세 #모운"
+      },
+      // REVIEW 2
+      {
+        category: "review", layout: "review",
+        slide1: { eyebrow: "이직·연봉 찐후기", title: "사주 보고 이직 타이밍 잡아서\n연봉 20% 올려서 옮겼어요!", subtitle: "\"조금만 기다리라는 선생님 말씀 안 들었으면 큰일 날 뻔했어요\"", badge: "★★★★★ 5.0 커리어 후기" },
+        slide2: {
+          title: "내담자님의 실제 이직 성공 스토리",
+          items: [
+            { label: "고민", headline: "번아웃 와서 당장 퇴사 직전", desc: "조건 상관없이 일단 아무 데나 옮겨버릴까 매일 고민하던 때였어요." },
+            { label: "조언", headline: "\"두 달 뒤 문서운이 확 열려요\"", desc: "지금 옮기면 후회하니 포트폴리오만 정리해서 2달 뒤에 지원하라셨어요." },
+            { label: "실행", headline: "딱 말씀하신 달에 대기업 합격", desc: "신기하게도 그 달에 헤드헌터 연락이 쏟아지고 면접이 술술 풀렸어요." },
+            { label: "결과", headline: "연봉 20% 인상 + 워라밸 성공", desc: "진짜 타이밍이 있다는 걸 몸소 느꼈습니다. 매년 신년운세 보러 올게요!" }
+          ]
+        },
+        slide3: {
+          title: "내담자님이 추천하는 모운 활용법",
+          quote: "\"중요한 결정 앞두고 혼자 흔들릴 때,\n명확한 기준을 잡아줘서 후회가 없었어요.\"",
+          points: [
+            "퇴근 후 밤 11시에도 대기 없이 바로 상담받을 수 있어 편했어요.",
+            "생년월일시만 알려드렸는데 현재 직장 상황까지 정확히 짚으셨어요.",
+            "무료 10,000코인으로 먼저 체험해 보고 신뢰가 생겨 계속 이용 중이에요."
+          ]
+        },
+        slide4: { eyebrow: "2027 커리어 · 이직 1:1 상담", title: "중요한 선택을 앞두고 있다면,\n지금 모운에서 정확한 타이밍을 잡으세요", ctaButton: "프로필 링크에서 무료 코인 받기 →" },
+        caption: "조급하게 퇴사하려다 사주 보고 딱 2달 기다렸더니 연봉 20% 상승?! 💼✨\n실제 모운 내담자님의 리얼 이직 후기입니다.\n\n👉 프로필 링크에서 신규 가입 10,000코인 무료 받기\n\n#이직후기 #사주후기 #전화사주 #직장운 #모두의운세 #모운"
+      },
+      // REVIEW 3
+      {
+        category: "review", layout: "review",
+        slide1: { eyebrow: "새벽 신점·타로 찐후기", title: "새벽 2시에 울다가 전화했는데\n마음이 싹 정리됐어요", subtitle: "\"아무한테도 말 못 했던 고민, 속 시원하게 다 맞히고 위로받았어요\"", badge: "★★★★★ 5.0 힐링 후기" },
+        slide2: {
+          title: "잠 못 이루던 새벽, 15분의 기적",
+          items: [
+            { label: "상황", headline: "연애·가족 문제로 한계에 다다른 밤", desc: "친구한테도 말하기 민망해서 혼자 울다가 우연히 모운을 알게 됐어요." },
+            { label: "공감", headline: "목소리 듣자마자 상황을 꿰뚫어 봄", desc: "구구절절 설명하기도 전에 제가 제일 힘들어하는 포인트를 짚으셨어요." },
+            { label: "해결", headline: "현실적인 정리 방법과 시기 제시", desc: "막연한 위로가 아니라 언제쯤 마음이 편해질지 명확하게 알려주셨어요." },
+            { label: "변화", headline: "다음 날 아침 거짓말처럼 가벼워짐", desc: "이제는 중요한 일 있을 때마다 제일 먼저 찾는 저만의 멘토가 됐어요." }
+          ]
+        },
+        slide3: {
+          title: "새벽 상담이 특히 좋았던 이유",
+          quote: "\"내 편이 아무도 없는 것 같던 새벽,\n15분 통화로 다시 일어설 힘을 얻었어요.\"",
+          points: [
+            "얼굴 보지 않고 편하게 전화로 털어놓을 수 있어서 부담이 없었어요.",
+            "24시간 내내 실력 있는 선생님들이 대기 중이라 언제든 연결돼요.",
+            "신규 가입 무료 코인으로 부담 없이 시작할 수 있어 강력 추천해요."
+          ]
+        },
+        slide4: { eyebrow: "24시간 실시간 1:1 고민상담", title: "오늘 밤 유독 마음이 무겁다면,\n모운에서 속 시원하게 털어놓으세요", ctaButton: "프로필 링크에서 무료 코인 받기 →" },
+        caption: "아무한테도 말 못 할 고민으로 잠 못 이루는 새벽 🌙💬\n15분 통화로 마음을 싹 정리했다는 내담자님의 진심 어린 찐후기입니다.\n\n👉 프로필 링크에서 신규 가입 10,000코인 무료 받기\n\n#전화타로 #전화신점 #새벽상담 #고민상담 #모두의운세 #모운"
+      }
+    ];
+
+    // =========================================================================
+    // 8-3. 앱 전역 상태
+    // =========================================================================
+    const state = {
+      category: "random",
+      conceptId: "editorial_cream",
+      autoRotate: true,
+      lastPresetIndex: 0,
+      logoLightCanvas: null,
+      logoDarkCanvas: null,
+      logoSource: "default", // "default" | "file" | "upload"
+      data: JSON.parse(JSON.stringify(PRESETS[0]))
     };
 
     // =========================================================================
-    // 7-2. 앱 전역 상태
-    // =========================================================================
-    const appState = {
-      category: "tarot",
-      themeId: "midnight",
-      presetIndex: 0,
-      logoLightCanvas: null, // 라이트 테마용 (흰배경 제거, 검정+빨강 유지)
-      logoDarkCanvas: null,  // 다크 테마용 (흰배경 제거, 검정->흰색, 빨강 유지)
-      content: JSON.parse(JSON.stringify(PRESETS.tarot[0]))
-    };
-
-    // =========================================================================
-    // 7-3. 토스트 알림 유틸
+    // 8-4. 토스트 알림 유틸 (alert/confirm 절대 미사용)
     // =========================================================================
     let toastTimer = null;
-    function showToast(msg) {
+    function showToast(msg, type = "info") {
       const el = document.getElementById("toast");
       el.textContent = msg;
-      el.classList.remove("hidden");
-      el.classList.add("toast-show");
+      el.className = "fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold shadow-2xl border max-w-[92vw] text-center";
+      if (type === "success") el.classList.add("bg-emerald-950/95", "text-emerald-200", "border-emerald-500/40");
+      else if (type === "warn") el.classList.add("bg-amber-950/95", "text-amber-200", "border-amber-500/40");
+      else el.classList.add("bg-zinc-900/95", "text-white", "border-white/15");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.add("hidden");
-        el.classList.remove("toast-show");
-      }, 2800);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3500);
     }
 
     // =========================================================================
-    // 7-4. 로고 자동 처리 (라이트용 / 다크용 2종 생성 + 투명 여백 크롭 + localStorage)
+    // 8-5. 로고 안전 처리 (./logo.png + 업로드 + 흰배경 제거 + 다크모드 반전)
     // =========================================================================
-    function buildLogoVariants(img) {
-      const w = img.width;
-      const h = img.height;
-      const raw = document.createElement("canvas");
-      raw.width = w;
-      raw.height = h;
-      const rCtx = raw.getContext("2d");
-      rCtx.drawImage(img, 0, 0);
-
-      const src = rCtx.getImageData(0, 0, w, h);
-      const lightData = new ImageData(new Uint8ClampedArray(src.data), w, h);
-      const darkData = new ImageData(new Uint8ClampedArray(src.data), w, h);
-
-      let minX = w, minY = h, maxX = 0, maxY = 0;
-      let found = false;
-
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const i = (y * w + x) * 4;
-          const r = src.data[i];
-          const g = src.data[i + 1];
-          const b = src.data[i + 2];
-          const a = src.data[i + 3];
-
-          if (a < 15) continue;
-
-          const maxC = Math.max(r, g, b);
-          const minC = Math.min(r, g, b);
-          const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
-
-          // 흰색/밝은 배경 투명화 (양쪽 모두)
-          if (r > 225 && g > 225 && b > 225 && sat < 0.14) {
-            lightData.data[i + 3] = 0;
-            darkData.data[i + 3] = 0;
-            continue;
-          }
-
-          // 다크 테마용: 빨간색('모운') 유지, 어두운 무채색('모두의 운세')은 순백색으로 변환
-          const isRed = (r > 130 && r - g > 45 && r - b > 40);
-          if (isRed) {
-            darkData.data[i] = Math.min(255, r + 15);
-          } else if (sat < 0.25 && maxC < 195) {
-            darkData.data[i] = 255;
-            darkData.data[i + 1] = 255;
-            darkData.data[i + 2] = 255;
-          }
-
-          found = true;
-          if (x < minX) minX = x;
-          if (x > maxX) maxX = x;
-          if (y < minY) minY = y;
-          if (y > maxY) maxY = y;
-        }
+    function updateLogoBadge() {
+      const badge = document.getElementById("logoStatusBadge");
+      const resetBtn = document.getElementById("btnResetLogo");
+      if (state.logoSource === "upload") {
+        badge.textContent = "로고: 업로드됨";
+        badge.className = "hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold border border-emerald-500/30";
+        resetBtn.classList.remove("hidden");
+      } else if (state.logoSource === "file") {
+        badge.textContent = "로고: logo.png 적용됨";
+        badge.className = "hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold border border-emerald-500/30";
+        resetBtn.classList.add("hidden");
+      } else {
+        badge.textContent = "로고: 기본 텍스트";
+        badge.className = "hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-zinc-900 text-zinc-400 text-[11px] font-semibold border border-white/10";
+        resetBtn.classList.add("hidden");
       }
-
-      const cropToCanvas = (imgData) => {
-        const tmp = document.createElement("canvas");
-        tmp.width = w;
-        tmp.height = h;
-        tmp.getContext("2d").putImageData(imgData, 0, 0);
-        if (found && maxX > minX && maxY > minY) {
-          const cw = maxX - minX + 1;
-          const ch = maxY - minY + 1;
-          const out = document.createElement("canvas");
-          out.width = cw;
-          out.height = ch;
-          out.getContext("2d").drawImage(tmp, minX, minY, cw, ch, 0, 0, cw, ch);
-          return out;
-        }
-        return tmp;
-      };
-
-      appState.logoLightCanvas = cropToCanvas(lightData);
-      appState.logoDarkCanvas = cropToCanvas(darkData);
-      document.getElementById("logoBtnLabel").textContent = "로고 변경";
-      document.getElementById("btnResetLogo").classList.remove("hidden");
     }
 
-    function loadLogoFromDataUrl(dataUrl) {
-      const img = new Image();
-      img.onload = () => {
-        buildLogoVariants(img);
+    function processLogoImage(img, sourceType) {
+      try {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h) return;
+
+        const raw = document.createElement("canvas");
+        raw.width = w;
+        raw.height = h;
+        const rCtx = raw.getContext("2d");
+        rCtx.drawImage(img, 0, 0);
+
+        const src = rCtx.getImageData(0, 0, w, h);
+        const lightData = new ImageData(new Uint8ClampedArray(src.data), w, h);
+        const darkData = new ImageData(new Uint8ClampedArray(src.data), w, h);
+
+        let minX = w, minY = h, maxX = 0, maxY = 0, found = false;
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            const r = src.data[i], g = src.data[i + 1], b = src.data[i + 2], a = src.data[i + 3];
+            if (a < 15) continue;
+
+            // 흰색 배경 투명화
+            if (r > 235 && g > 235 && b > 235) {
+              lightData.data[i + 3] = 0;
+              darkData.data[i + 3] = 0;
+              continue;
+            }
+
+            // 다크 테마용: 빨간/유채색('모운') 유지, 어두운 무채색('모두의 운세') 흰색 변환
+            const isRed = (r > 140 && r - g > 40);
+            const isDarkNeutral = (r < 120 && g < 120 && b < 120 && (Math.max(r, g, b) - Math.min(r, g, b)) < 45);
+            if (!isRed && isDarkNeutral) {
+              darkData.data[i] = 255;
+              darkData.data[i + 1] = 255;
+              darkData.data[i + 2] = 255;
+            }
+
+            found = true;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+
+        const cropCanvas = (imgData) => {
+          const tmp = document.createElement("canvas");
+          tmp.width = w; tmp.height = h;
+          tmp.getContext("2d").putImageData(imgData, 0, 0);
+          if (found && maxX > minX && maxY > minY) {
+            const cw = maxX - minX + 1, ch = maxY - minY + 1;
+            const out = document.createElement("canvas");
+            out.width = cw; out.height = ch;
+            out.getContext("2d").drawImage(tmp, minX, minY, cw, ch, 0, 0, cw, ch);
+            return out;
+          }
+          return tmp;
+        };
+
+        state.logoLightCanvas = cropCanvas(lightData);
+        state.logoDarkCanvas = cropCanvas(darkData);
+        state.logoSource = sourceType;
+        updateLogoBadge();
         renderAllCanvases();
+      } catch (e) {
+        // CORS 등 오류 시 조용히 기본 벡터 텍스트 로고 유지
+        state.logoLightCanvas = null;
+        state.logoDarkCanvas = null;
+        state.logoSource = "default";
+        updateLogoBadge();
+      }
+    }
+
+    function tryAutoLoadLogo() {
+      const saved = localStorage.getItem(STORAGE_LOGO_KEY);
+      if (saved) {
+        const img = new Image();
+        img.onload = () => processLogoImage(img, "upload");
+        img.src = saved;
+        return;
+      }
+      // GitHub Pages 같은 폴더의 ./logo.png 자동 탐색 (404여도 에러 없이 무시)
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => processLogoImage(img, "file");
+      img.onerror = () => {
+        state.logoSource = "default";
+        updateLogoBadge();
       };
-      img.src = dataUrl;
+      img.src = "./logo.png";
     }
 
     // =========================================================================
-    // 7-5. 캔버스 드로잉 헬퍼 (한국어 자동 줄바꿈, 벡터 일러스트)
+    // 8-6. 한글 줄바꿈 & 캔버스 도형 유틸 (겹침/넘침 원천 차단)
     // =========================================================================
     function roundRect(ctx, x, y, w, h, r) {
       const rad = Math.min(r, w / 2, h / 2);
@@ -865,34 +935,27 @@
       ctx.closePath();
     }
 
-    /**
-     * 한국어/영문 혼합 텍스트 안전 줄바꿈 (명시적 \n 지원 + 어절/글자 단위 보호)
-     */
-    function wrapTextLines(ctx, text, maxWidth) {
+    function wrapTextLines(ctx, text, maxWidth, maxLines = 4) {
       if (!text) return [];
       const paragraphs = String(text).split("\n");
-      const lines = [];
+      const allLines = [];
 
-      paragraphs.forEach((para) => {
-        if (!para.trim()) {
-          lines.push("");
-          return;
-        }
+      for (const para of paragraphs) {
+        if (!para.trim()) continue;
         const words = para.split(" ");
         let current = "";
-
-        words.forEach((word) => {
-          const test = current ? current + " " + word : word;
-          if (ctx.measureText(test).width <= maxWidth) {
-            current = test;
+        for (const word of words) {
+          const candidate = current ? current + " " + word : word;
+          if (ctx.measureText(candidate).width <= maxWidth) {
+            current = candidate;
           } else {
-            if (current) lines.push(current);
-            // 단일 어절이 maxWidth보다 긴 경우 글자 단위로 분할
+            if (current) allLines.push(current);
             if (ctx.measureText(word).width > maxWidth) {
+              // 긴 한글 문자열 글자 단위 분할
               let chunk = "";
               for (const ch of word) {
                 if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
-                  lines.push(chunk);
+                  allLines.push(chunk);
                   chunk = ch;
                 } else {
                   chunk += ch;
@@ -903,17 +966,25 @@
               current = word;
             }
           }
-        });
-        if (current) lines.push(current);
-      });
-      return lines;
+        }
+        if (current) allLines.push(current);
+      }
+
+      if (allLines.length > maxLines) {
+        const sliced = allLines.slice(0, maxLines);
+        let last = sliced[maxLines - 1];
+        while (last.length > 1 && ctx.measureText(last + "…").width > maxWidth) {
+          last = last.slice(0, -1);
+        }
+        sliced[maxLines - 1] = last + "…";
+        return sliced;
+      }
+      return allLines;
     }
 
-    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 6) {
-      const lines = wrapTextLines(ctx, text, maxWidth).slice(0, maxLines);
-      lines.forEach((line, idx) => {
-        ctx.fillText(line, x, y + idx * lineHeight);
-      });
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
+      const lines = wrapTextLines(ctx, text, maxWidth, maxLines);
+      lines.forEach((line, idx) => ctx.fillText(line, x, y + idx * lineHeight));
       return lines.length * lineHeight;
     }
 
@@ -932,838 +1003,863 @@
       ctx.restore();
     }
 
-    function drawCrescent(ctx, cx, cy, r, color, bgColor, alpha = 0.8) {
+    function drawCrescent(ctx, cx, cy, r, color, bgColor) {
       ctx.save();
-      ctx.globalAlpha = alpha;
       ctx.fillStyle = color;
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = bgColor;
       ctx.beginPath();
-      ctx.arc(cx + r * 0.36, cy - r * 0.18, r * 0.88, 0, Math.PI * 2);
+      ctx.arc(cx + r * 0.36, cy - r * 0.16, r * 0.88, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
-    function drawEditorialBase(ctx, theme, slideNum) {
-      // 배경 채우기
-      ctx.fillStyle = theme.bg;
-      ctx.fillRect(0, 0, W, H);
-
-      // 미세한 상단 광택/그라데이션
-      const grad = ctx.createRadialGradient(W * 0.5, 0, 50, W * 0.5, H * 0.35, H * 0.85);
-      grad.addColorStop(0, theme.bgAlt);
-      grad.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-
-      // 미니멀 에디토리얼 외곽 프레임 라인
+    // =========================================================================
+    // 8-7. 6가지 컨셉별 배경 · 프레임 · 브랜드 로고 · 푸터 렌더링
+    // =========================================================================
+    function drawBaseCanvas(ctx, concept, slideNum) {
       ctx.save();
-      ctx.strokeStyle = theme.border;
-      ctx.lineWidth = 2;
-      roundRect(ctx, 36, 36, W - 72, H - 72, 28);
-      ctx.stroke();
+      if (concept.id === "mystic_tarot") {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, "#120E24");
+        g.addColorStop(1, "#1E173B");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = concept.accent;
+        ctx.lineWidth = 2;
+        roundRect(ctx, 32, 32, W - 64, H - 64, 24);
+        ctx.stroke();
+        ctx.globalAlpha = 0.35;
+        roundRect(ctx, 44, 44, W - 88, H - 88, 18);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        drawStar4(ctx, 130, 210, 14, concept.accent, 0.85);
+        drawCrescent(ctx, 945, 200, 22, concept.accent, "#15102A");
+      } else if (concept.id === "editorial_cream") {
+        ctx.fillStyle = concept.bg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = concept.bgAlt;
+        ctx.beginPath();
+        ctx.arc(W / 2, 430, 420, Math.PI, 0);
+        ctx.lineTo(W / 2 + 420, H - 120);
+        ctx.lineTo(W / 2 - 420, H - 120);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = concept.border;
+        ctx.lineWidth = 2;
+        roundRect(ctx, 36, 36, W - 72, H - 72, 24);
+        ctx.stroke();
+      } else if (concept.id === "shinjeom_ink") {
+        ctx.fillStyle = concept.bg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "rgba(217, 56, 58, 0.45)";
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(36, 36, W - 72, H - 72);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(48, 48, W - 96, H - 96);
+
+        // 전통 붉은 낙관 도장
+        roundRect(ctx, W - 140, 140, 64, 64, 10);
+        ctx.fillStyle = "rgba(217, 56, 58, 0.16)";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#D9383A";
+        ctx.stroke();
+        ctx.font = `900 24px ${FONT_KR}`;
+        ctx.fillStyle = "#D9383A";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("신점", W - 108, 173);
+      } else if (concept.id === "review_chat") {
+        ctx.fillStyle = concept.bg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, W, 136);
+        ctx.strokeStyle = concept.border;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 136);
+        ctx.lineTo(W, 136);
+        ctx.stroke();
+      } else if (concept.id === "rose_love") {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, "#FFF3F6");
+        g.addColorStop(1, "#F7ECFF");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = concept.border;
+        ctx.lineWidth = 2;
+        roundRect(ctx, 36, 36, W - 72, H - 72, 32);
+        ctx.stroke();
+        drawStar4(ctx, 140, 210, 14, concept.accent, 0.55);
+        drawStar4(ctx, 940, 230, 16, "#A855F7", 0.55);
+      } else {
+        // midnight_neon
+        ctx.fillStyle = concept.bg;
+        ctx.fillRect(0, 0, W, H);
+        const rad = ctx.createRadialGradient(W / 2, 260, 40, W / 2, 320, 680);
+        rad.addColorStop(0, "rgba(129, 140, 248, 0.16)");
+        rad.addColorStop(1, "rgba(11, 17, 32, 0)");
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+        ctx.lineWidth = 2;
+        roundRect(ctx, 36, 36, W - 72, H - 72, 26);
+        ctx.stroke();
+      }
       ctx.restore();
 
-      // 상단 좌측 모운 로고
-      drawBrandLogo(ctx, theme, 76, 68, 280, 58);
+      // 상단 좌측 브랜드 로고
+      drawBrandLogo(ctx, concept, 76, 58, 280, 56);
 
-      // 상단 우측 슬라이드 인디케이터 (1/4)
+      // 상단 우측 슬라이드 번호
       ctx.save();
-      ctx.font = `700 24px ${FONT_SANS}`;
-      ctx.fillStyle = theme.muted;
+      ctx.font = `700 24px ${FONT_KR}`;
+      ctx.fillStyle = concept.muted;
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
-      ctx.fillText(`0${slideNum} / 04`, W - 76, 97);
+      ctx.fillText(`0${slideNum} / 04`, W - 76, 86);
       ctx.restore();
 
-      // 하단 미니멀 푸터
+      // 하단 공통 푸터
       ctx.save();
-      ctx.strokeStyle = theme.border;
+      ctx.strokeStyle = concept.border;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(76, H - 104);
-      ctx.lineTo(W - 76, H - 104);
+      ctx.moveTo(76, H - 98);
+      ctx.lineTo(W - 76, H - 98);
       ctx.stroke();
 
-      ctx.font = `600 22px ${FONT_SANS}`;
-      ctx.fillStyle = theme.muted;
+      ctx.font = `600 22px ${FONT_KR}`;
+      ctx.fillStyle = concept.muted;
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      ctx.fillText("모두의 운세 모운  |  moun.co.kr", 76, H - 68);
+      ctx.fillText("모두의 운세 모운  |  moun.co.kr", 76, H - 62);
 
-      // 하단 우측 도트 인디케이터
       for (let i = 1; i <= 4; i++) {
-        const dotX = W - 76 - (4 - i) * 26;
+        const dx = W - 76 - (4 - i) * 26;
         ctx.beginPath();
-        ctx.arc(dotX, H - 68, i === slideNum ? 6 : 4, 0, Math.PI * 2);
-        ctx.fillStyle = i === slideNum ? theme.accent : theme.border;
+        ctx.arc(dx, H - 62, i === slideNum ? 6 : 4, 0, Math.PI * 2);
+        ctx.fillStyle = i === slideNum ? concept.accent : concept.border;
         ctx.fill();
       }
       ctx.restore();
     }
 
-    function drawBrandLogo(ctx, theme, x, y, maxW, maxH) {
-      const logoImg = theme.isDark ? appState.logoDarkCanvas : appState.logoLightCanvas;
+    function drawBrandLogo(ctx, concept, x, y, maxW, maxH) {
+      const logoCanvas = concept.isDark ? state.logoDarkCanvas : state.logoLightCanvas;
       ctx.save();
-      if (logoImg && logoImg.width > 0) {
-        const ratio = Math.min(maxW / logoImg.width, maxH / logoImg.height);
-        const dw = logoImg.width * ratio;
-        const dh = logoImg.height * ratio;
-        ctx.drawImage(logoImg, x, y + (maxH - dh) / 2, dw, dh);
+      if (logoCanvas && logoCanvas.width > 0) {
+        const ratio = Math.min(maxW / logoCanvas.width, maxH / logoCanvas.height);
+        const dw = logoCanvas.width * ratio;
+        const dh = logoCanvas.height * ratio;
+        ctx.drawImage(logoCanvas, x, y + (maxH - dh) / 2, dw, dh);
       } else {
-        // 깔끔한 타이포그래피 폴백 로고
+        // 깔끔한 벡터 스타일 폴백 브랜드 마크
         ctx.textBaseline = "middle";
         ctx.textAlign = "left";
         const midY = y + maxH / 2;
-        ctx.font = `700 26px ${FONT_SANS}`;
-        const w1 = ctx.measureText("모두의 운세 ").width;
-        ctx.fillStyle = theme.text;
-        ctx.fillText("모두의 운세 ", x, midY);
+        ctx.font = `600 24px ${FONT_KR}`;
+        ctx.fillStyle = concept.muted;
+        const t1 = "모두의 운세 ";
+        ctx.fillText(t1, x, midY);
+        const w1 = ctx.measureText(t1).width;
 
-        ctx.font = `900 32px ${FONT_SANS}`;
-        ctx.fillStyle = "#E63946";
+        ctx.font = `900 32px ${FONT_KR}`;
+        ctx.fillStyle = "#EF2B3A";
         ctx.fillText("모운", x + w1, midY - 1);
       }
       ctx.restore();
     }
 
-    function drawTagPill(ctx, text, cx, cy, theme) {
+    function drawEyebrowPill(ctx, text, cx, cy, concept) {
       ctx.save();
-      ctx.font = `700 26px ${FONT_SANS}`;
+      ctx.font = `700 24px ${FONT_KR}`;
       const tw = ctx.measureText(text).width;
-      const pw = tw + 56;
-      const ph = 54;
+      const pw = Math.min(tw + 52, W - 160);
+      const ph = 50;
       roundRect(ctx, cx - pw / 2, cy - ph / 2, pw, ph, ph / 2);
-      ctx.fillStyle = theme.accentSoft;
+      ctx.fillStyle = concept.accentSoft;
       ctx.fill();
       ctx.lineWidth = 1.8;
-      ctx.strokeStyle = theme.accent;
+      ctx.strokeStyle = concept.accent;
       ctx.stroke();
 
-      ctx.fillStyle = theme.accent;
+      ctx.fillStyle = concept.id === "review_chat" ? "#854D0E" : concept.accent;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(text, cx, cy + 1);
+      ctx.fillText(text, cx, cy + 1, pw - 32);
       ctx.restore();
     }
 
-    /**
-     * 카테고리별 표지 중앙 미니멀 벡터 일러스트
-     */
-    function drawCoverArtwork(ctx, category, theme, visualTag) {
-      const centerY = 930;
+    // =========================================================================
+    // 8-8. 4장 슬라이드 렌더링 (동적 Y 커서로 텍스트 겹침 방지)
+    // =========================================================================
+    function renderSlide1(concept, layout, s1) {
+      const ctx = document.getElementById("canvas1").getContext("2d");
+      ctx.clearRect(0, 0, W, H);
+      drawBaseCanvas(ctx, concept, 1);
 
-      if (category === "tarot") {
-        // 4장의 미니멀 일러스트 타로 카드 부채꼴/병렬 배치
-        const cardW = 186;
-        const cardH = 290;
-        const gap = 28;
-        const totalW = cardW * 4 + gap * 3;
-        const startX = (W - totalW) / 2;
+      let cursorY = 225;
+      drawEyebrowPill(ctx, s1.eyebrow || "모운 운세 리포트", W / 2, cursorY, concept);
+      cursorY += 66;
 
-        ["I", "II", "III", "IV"].forEach((roman, i) => {
-          const cx = startX + i * (cardW + gap);
-          const cy = centerY - cardH / 2 + (i % 2 === 0 ? -12 : 12);
+      // 메인 타이틀 (최대 3줄)
+      ctx.save();
+      ctx.font = `900 76px ${FONT_KR}`;
+      ctx.fillStyle = concept.text;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const titleH = drawWrappedText(ctx, s1.title || "", W / 2, cursorY, 900, 98, 3);
+      ctx.restore();
+      cursorY += titleH + 28;
 
+      // 서브 카피 (최대 2줄)
+      ctx.save();
+      ctx.font = `500 30px ${FONT_KR}`;
+      ctx.fillStyle = concept.muted;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const subH = drawWrappedText(ctx, s1.subtitle || "", W / 2, cursorY, 820, 44, 2);
+      ctx.restore();
+      cursorY += subH + 40;
+
+      // 중앙 비주얼 영역 (cursorY ~ 1110 사이 중앙 배치)
+      const centerY = Math.max(cursorY + 135, 900);
+
+      if (layout === "tarot") {
+        const cw = 184, ch = 268, gap = 24;
+        const sx = (W - (cw * 4 + gap * 3)) / 2;
+        ["I", "II", "III", "IV"].forEach((rom, i) => {
+          const x = sx + i * (cw + gap);
+          const y = centerY - ch / 2 + (i % 2 === 0 ? -10 : 10);
           ctx.save();
-          roundRect(ctx, cx, cy, cardW, cardH, 20);
-          ctx.fillStyle = theme.cardBg;
+          roundRect(ctx, x, y, cw, ch, 20);
+          ctx.fillStyle = concept.cardBg;
           ctx.fill();
           ctx.lineWidth = 2.5;
-          ctx.strokeStyle = theme.accent;
+          ctx.strokeStyle = concept.accent;
           ctx.stroke();
 
-          // 카드 내부 프레임
-          roundRect(ctx, cx + 14, cy + 14, cardW - 28, cardH - 28, 12);
-          ctx.lineWidth = 1.2;
-          ctx.strokeStyle = theme.border;
-          ctx.stroke();
-
-          // 상단 번호
-          ctx.font = `700 22px ${FONT_SERIF}`;
-          ctx.fillStyle = theme.accent;
+          ctx.font = `700 22px ${FONT_KR}`;
+          ctx.fillStyle = concept.accent;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(roman, cx + cardW / 2, cy + 44);
+          ctx.fillText(rom, x + cw / 2, y + 42);
 
-          // 중앙 별빛/초승달 모티프
-          if (i % 2 === 0) {
-            drawStar4(ctx, cx + cardW / 2, cy + cardH / 2, 28, theme.accent, 0.9);
-          } else {
-            drawCrescent(ctx, cx + cardW / 2, cy + cardH / 2, 26, theme.accent, theme.cardBg, 0.95);
-          }
+          if (i % 2 === 0) drawStar4(ctx, x + cw / 2, y + ch / 2, 24, concept.accent, 0.9);
+          else drawCrescent(ctx, x + cw / 2, y + ch / 2, 22, concept.accent, concept.cardBg);
 
-          // 하단 숫자 배지
-          ctx.font = `800 26px ${FONT_SANS}`;
-          ctx.fillStyle = theme.text;
-          ctx.fillText(`${i + 1}번`, cx + cardW / 2, cy + cardH - 42);
+          ctx.font = `800 26px ${FONT_KR}`;
+          ctx.fillStyle = concept.text;
+          ctx.fillText(`${i + 1}번`, x + cw / 2, y + ch - 40);
           ctx.restore();
         });
-      } else if (category === "saju") {
-        // 사주: 미니멀 천체 궤도 원형 + 키워드
+      } else if (layout === "review") {
         ctx.save();
-        const cx = W / 2;
+        const bw = 760, bh = 210, bx = (W - bw) / 2, by = centerY - bh / 2;
+        roundRect(ctx, bx, by, bw, bh, 28);
+        ctx.fillStyle = concept.id === "review_chat" ? "#FFE866" : concept.cardBg;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = concept.accent;
+        ctx.stroke();
+
+        ctx.font = `700 36px ${FONT_KR}`;
+        ctx.fillStyle = concept.id === "review_chat" ? "#18181B" : "#F59E0B";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("★ ★ ★ ★ ★", W / 2, by + 72);
+
+        ctx.font = `800 30px ${FONT_KR}`;
+        ctx.fillStyle = concept.id === "review_chat" ? "#18181B" : concept.text;
+        ctx.fillText(s1.badge || "모운 5.0 실제 후기", W / 2, by + 140, bw - 60);
+        ctx.restore();
+      } else if (layout === "ox") {
+        ctx.save();
         const cy = centerY;
-        [155, 115, 72].forEach((r, idx) => {
+        roundRect(ctx, W / 2 - 250, cy - 100, 220, 200, 26);
+        ctx.fillStyle = concept.cardBg;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#10B981";
+        ctx.stroke();
+        ctx.font = `900 80px ${FONT_KR}`;
+        ctx.fillStyle = "#10B981";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("O", W / 2 - 140, cy - 12);
+        ctx.font = `700 24px ${FONT_KR}`;
+        ctx.fillStyle = concept.muted;
+        ctx.fillText("길운 신호", W / 2 - 140, cy + 60);
+
+        roundRect(ctx, W / 2 + 30, cy - 100, 220, 200, 26);
+        ctx.fillStyle = concept.cardBg;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#EF4444";
+        ctx.stroke();
+        ctx.font = `900 80px ${FONT_KR}`;
+        ctx.fillStyle = "#EF4444";
+        ctx.fillText("X", W / 2 + 140, cy - 12);
+        ctx.font = `700 24px ${FONT_KR}`;
+        ctx.fillStyle = concept.muted;
+        ctx.fillText("주의 신호", W / 2 + 140, cy + 60);
+        ctx.restore();
+      } else {
+        // list
+        ctx.save();
+        [140, 102].forEach((r, idx) => {
           ctx.beginPath();
-          if (idx === 1) ctx.setLineDash([8, 8]);
-          else ctx.setLineDash([]);
-          ctx.arc(cx, cy, r, 0, Math.PI * 2);
-          ctx.strokeStyle = idx === 0 ? theme.accent : theme.border;
-          ctx.lineWidth = idx === 0 ? 2.5 : 1.5;
+          if (idx === 1) ctx.setLineDash([8, 8]); else ctx.setLineDash([]);
+          ctx.arc(W / 2, centerY, r, 0, Math.PI * 2);
+          ctx.strokeStyle = idx === 0 ? concept.accent : concept.border;
+          ctx.lineWidth = idx === 0 ? 3 : 1.5;
           ctx.stroke();
         });
         ctx.setLineDash([]);
-
-        // 4방위 별
-        drawStar4(ctx, cx, cy - 155, 14, theme.accent, 1);
-        drawStar4(ctx, cx + 155, cy, 12, theme.secondary, 0.8);
-        drawStar4(ctx, cx - 155, cy, 12, theme.secondary, 0.8);
-        drawStar4(ctx, cx, cy + 155, 14, theme.accent, 1);
-
-        // 중앙 원형 텍스트
-        ctx.font = `700 32px ${FONT_SERIF}`;
-        ctx.fillStyle = theme.text;
+        ctx.font = `800 32px ${FONT_KR}`;
+        ctx.fillStyle = concept.text;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(visualTag || "사주 · 대운", cx, cy);
+        ctx.fillText(s1.badge || "핵심 TOP 4", W / 2, centerY);
         ctx.restore();
-      } else if (category === "sinjeom") {
-        // 신점: 대담한 붉은 인장(도장) 스타일 배지 + 좌우 에디토리얼 라인
-        ctx.save();
-        const cx = W / 2;
-        const cy = centerY;
+      }
 
-        ctx.strokeStyle = theme.accent;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(110, cy);
-        ctx.lineTo(cx - 150, cy);
-        ctx.moveTo(cx + 150, cy);
-        ctx.lineTo(W - 110, cy);
-        ctx.stroke();
+      // 하단 넘겨보기
+      ctx.save();
+      ctx.font = `700 26px ${FONT_KR}`;
+      ctx.fillStyle = concept.id === "review_chat" ? "#18181B" : concept.accent;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("옆으로 넘겨보기  →", W / 2, 1175);
+      ctx.restore();
+    }
 
-        // 사각/원형 도장 프레임
-        roundRect(ctx, cx - 125, cy - 125, 250, 250, 28);
-        ctx.fillStyle = theme.accentSoft;
-        ctx.fill();
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = theme.accent;
-        ctx.stroke();
+    function renderSlide2(concept, layout, s2) {
+      const ctx = document.getElementById("canvas2").getContext("2d");
+      ctx.clearRect(0, 0, W, H);
+      drawBaseCanvas(ctx, concept, 2);
 
-        roundRect(ctx, cx - 108, cy - 108, 216, 216, 20);
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = theme.accent;
-        ctx.stroke();
+      // 상단 제목 (동적 Y)
+      ctx.save();
+      ctx.font = `900 50px ${FONT_KR}`;
+      ctx.fillStyle = concept.text;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      const headerH = drawWrappedText(ctx, s2.title || "핵심 내용 4가지", 76, 175, 920, 64, 2);
+      ctx.restore();
 
-        ctx.font = `900 36px ${FONT_SERIF}`;
-        ctx.fillStyle = theme.accent;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        drawWrappedText(ctx, visualTag || "신점\n주의보", cx, cy - 12, 180, 48, 2);
-        ctx.restore();
+      const items = (s2.items || []).slice(0, 4);
+      const startY = Math.max(175 + headerH + 36, 290);
+      const availH = (H - 130) - startY;
+
+      if (layout === "list") {
+        // 2x2 그리드
+        const gap = 24;
+        const cardW = (W - 152 - gap) / 2;
+        const cardH = Math.min(410, (availH - gap) / 2);
+
+        items.forEach((item, idx) => {
+          const col = idx % 2, row = Math.floor(idx / 2);
+          const cx = 76 + col * (cardW + gap);
+          const cy = startY + row * (cardH + gap);
+
+          ctx.save();
+          roundRect(ctx, cx, cy, cardW, cardH, 24);
+          ctx.fillStyle = concept.cardBg;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = concept.border;
+          ctx.stroke();
+
+          roundRect(ctx, cx + 26, cy + 26, 108, 44, 22);
+          ctx.fillStyle = concept.accentSoft;
+          ctx.fill();
+          ctx.font = `800 22px ${FONT_KR}`;
+          ctx.fillStyle = concept.id === "review_chat" ? "#854D0E" : concept.accent;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(item.label || `0${idx + 1}`, cx + 80, cy + 49);
+
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          ctx.font = `800 32px ${FONT_KR}`;
+          ctx.fillStyle = concept.text;
+          const hh = drawWrappedText(ctx, item.headline || "", cx + 26, cy + 92, cardW - 52, 42, 2);
+
+          ctx.font = `500 24px ${FONT_KR}`;
+          ctx.fillStyle = concept.muted;
+          drawWrappedText(ctx, item.desc || "", cx + 26, cy + 106 + hh, cardW - 52, 36, 4);
+          ctx.restore();
+        });
+      } else if (layout === "review") {
+        // 교차 말풍선 스토리
+        const gap = 22;
+        const cardH = Math.min(200, (availH - gap * 3) / 4);
+        items.forEach((item, idx) => {
+          const isRight = idx % 2 === 1;
+          const bw = W - 210;
+          const bx = isRight ? W - 76 - bw : 76;
+          const by = startY + idx * (cardH + gap);
+
+          ctx.save();
+          roundRect(ctx, bx, by, bw, cardH, 26);
+          if (concept.id === "review_chat") {
+            ctx.fillStyle = isRight ? "#FFE866" : "#FFFFFF";
+            ctx.strokeStyle = isRight ? "#FACC15" : "#E2E8F0";
+          } else {
+            ctx.fillStyle = isRight ? concept.accentSoft : concept.cardBg;
+            ctx.strokeStyle = isRight ? concept.accent : concept.border;
+          }
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          ctx.font = `800 21px ${FONT_KR}`;
+          ctx.fillStyle = (concept.id === "review_chat" && isRight) ? "#854D0E" : concept.accent;
+          ctx.fillText(`[${item.label || `STEP ${idx + 1}`}]`, bx + 30, by + 22);
+
+          ctx.font = `800 30px ${FONT_KR}`;
+          ctx.fillStyle = (concept.id === "review_chat" && isRight) ? "#18181B" : concept.text;
+          ctx.fillText(item.headline || "", bx + 30, by + 56, bw - 60);
+
+          ctx.font = `500 23px ${FONT_KR}`;
+          ctx.fillStyle = (concept.id === "review_chat" && isRight) ? "#3F3F46" : concept.muted;
+          drawWrappedText(ctx, item.desc || "", bx + 30, by + 102, bw - 60, 32, 2);
+          ctx.restore();
+        });
       } else {
-        // 찐후기: 말풍선 리뷰 카드 + 5성급 별점
-        ctx.save();
-        const bw = 720;
-        const bh = 220;
-        const bx = (W - bw) / 2;
-        const by = centerY - bh / 2;
+        // tarot & ox: 4행 수직 카드
+        const gap = 22;
+        const cardH = Math.min(202, (availH - gap * 3) / 4);
+        const cardW = W - 152;
+        items.forEach((item, idx) => {
+          const cy = startY + idx * (cardH + gap);
+          const lbl = String(item.label || `0${idx + 1}`).toUpperCase();
+          const isX = layout === "ox" && (lbl.includes("X") || idx >= 2 && !lbl.includes("O"));
+          const badgeColor = layout === "ox" ? (isX ? "#EF4444" : "#10B981") : concept.accent;
 
-        roundRect(ctx, bx, by, bw, bh, 28);
-        ctx.fillStyle = theme.cardBg;
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = theme.border;
-        ctx.stroke();
+          ctx.save();
+          roundRect(ctx, 76, cy, cardW, cardH, 22);
+          ctx.fillStyle = concept.cardBg;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = layout === "ox" ? badgeColor : concept.border;
+          ctx.stroke();
 
-        // 5개 별점
-        ctx.font = `700 38px ${FONT_SANS}`;
-        ctx.fillStyle = "#F59E0B";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("★ ★ ★ ★ ★", W / 2, by + 76);
+          const bSize = 86;
+          roundRect(ctx, 104, cy + (cardH - bSize) / 2, bSize, bSize, 20);
+          ctx.fillStyle = layout === "ox" ? (isX ? "rgba(239,68,68,0.16)" : "rgba(16,185,129,0.16)") : concept.accentSoft;
+          ctx.fill();
 
-        ctx.font = `700 30px ${FONT_SANS}`;
-        ctx.fillStyle = theme.text;
-        ctx.fillText(visualTag || "모운 실제 내담자 5.0 찐후기", W / 2, by + 145);
-        ctx.restore();
+          ctx.font = `900 32px ${FONT_KR}`;
+          ctx.fillStyle = concept.id === "review_chat" && layout !== "ox" ? "#854D0E" : badgeColor;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(layout === "ox" ? (isX ? "X" : "O") : lbl, 104 + bSize / 2, cy + cardH / 2 + 1);
+
+          const tx = 216, tmaxW = cardW - 170;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          ctx.font = `800 31px ${FONT_KR}`;
+          ctx.fillStyle = concept.text;
+          ctx.fillText(item.headline || "", tx, cy + 32, tmaxW);
+
+          ctx.font = `500 24px ${FONT_KR}`;
+          ctx.fillStyle = concept.muted;
+          drawWrappedText(ctx, item.desc || "", tx, cy + 84, tmaxW, 34, 2);
+          ctx.restore();
+        });
       }
     }
 
-    // =========================================================================
-    // 7-6. 4개 슬라이드 개별 렌더링
-    // =========================================================================
-    function renderSlide1(theme, data) {
-      const ctx = document.getElementById("canvas1").getContext("2d");
-      ctx.clearRect(0, 0, W, H);
-      drawEditorialBase(ctx, theme, 1);
-
-      // 상단 별빛 장식
-      drawStar4(ctx, 130, 260, 14, theme.accent, 0.6);
-      drawStar4(ctx, 945, 310, 18, theme.secondary, 0.55);
-
-      // 상단 Kicker Pill
-      drawTagPill(ctx, data.kicker || "모운 운세 리포트", W / 2, 235, theme);
-
-      // 메인 타이틀 (크고 시원한 에디토리얼 타이포)
-      ctx.save();
-      ctx.font = `900 82px ${FONT_SANS}`;
-      ctx.fillStyle = theme.text;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-      const titleH = drawWrappedText(ctx, data.title, W / 2, 318, 900, 106, 3);
-      ctx.restore();
-
-      // 서브타이틀
-      ctx.save();
-      ctx.font = `500 32px ${FONT_SANS}`;
-      ctx.fillStyle = theme.muted;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-      drawWrappedText(ctx, data.subtitle, W / 2, 345 + titleH, 820, 48, 2);
-      ctx.restore();
-
-      // 중앙 카테고리 맞춤 벡터 일러스트
-      drawCoverArtwork(ctx, appState.category, theme, data.visualTag);
-
-      // 하단 넘겨보기 안내
-      ctx.save();
-      ctx.font = `700 26px ${FONT_SANS}`;
-      ctx.fillStyle = theme.accent;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("옆으로 넘겨서 확인하기  →", W / 2, 1175);
-      ctx.restore();
-    }
-
-    function renderSlide2(theme, data) {
-      const ctx = document.getElementById("canvas2").getContext("2d");
-      ctx.clearRect(0, 0, W, H);
-      drawEditorialBase(ctx, theme, 2);
-
-      // 상단 헤더
-      ctx.save();
-      ctx.font = `900 54px ${FONT_SANS}`;
-      ctx.fillStyle = theme.text;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "top";
-      drawWrappedText(ctx, data.header || "핵심 포인트 4가지", 76, 175, 920, 68, 2);
-      ctx.restore();
-
-      // 4개 아이템 카드 (수직 배치, 깔끔한 간격)
-      const items = (data.items || []).slice(0, 4);
-      const startY = 305;
-      const cardH = 200;
-      const gap = 24;
-      const cardX = 76;
-      const cardW = W - 152;
-
-      items.forEach((item, idx) => {
-        const cy = startY + idx * (cardH + gap);
-
-        ctx.save();
-        roundRect(ctx, cardX, cy, cardW, cardH, 24);
-        ctx.fillStyle = theme.cardBg;
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = theme.border;
-        ctx.stroke();
-
-        // 좌측 번호/라벨 배지
-        const badgeW = 92;
-        const badgeH = 92;
-        roundRect(ctx, cardX + 28, cy + (cardH - badgeH) / 2, badgeW, badgeH, 22);
-        ctx.fillStyle = theme.accentSoft;
-        ctx.fill();
-
-        ctx.font = `900 32px ${FONT_SANS}`;
-        ctx.fillStyle = theme.accent;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(item.label || `0${idx + 1}`, cardX + 28 + badgeW / 2, cy + cardH / 2 + 1);
-
-        // 우측 헤드라인 + 설명
-        const textX = cardX + 148;
-        const textMaxW = cardW - 180;
-
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-        ctx.font = `800 34px ${FONT_SANS}`;
-        ctx.fillStyle = theme.text;
-        ctx.fillText(item.headline || "", textX, cy + 40, textMaxW);
-
-        ctx.font = `500 25px ${FONT_SANS}`;
-        ctx.fillStyle = theme.muted;
-        drawWrappedText(ctx, item.desc || "", textX, cy + 94, textMaxW, 38, 2);
-        ctx.restore();
-      });
-    }
-
-    function renderSlide3(theme, data) {
+    function renderSlide3(concept, layout, s3) {
       const ctx = document.getElementById("canvas3").getContext("2d");
       ctx.clearRect(0, 0, W, H);
-      drawEditorialBase(ctx, theme, 3);
+      drawBaseCanvas(ctx, concept, 3);
 
-      // 상단 헤더
       ctx.save();
-      ctx.font = `900 54px ${FONT_SANS}`;
-      ctx.fillStyle = theme.text;
+      ctx.font = `900 50px ${FONT_KR}`;
+      ctx.fillStyle = concept.text;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      drawWrappedText(ctx, data.header || "놓치지 말아야 할 핵심 팁", 76, 175, 920, 68, 2);
+      const headerH = drawWrappedText(ctx, s3.title || "핵심 인사이트", 76, 175, 920, 64, 2);
       ctx.restore();
 
-      // 중앙 하이라이트 인용구 박스
-      ctx.save();
-      const qX = 76;
-      const qY = 295;
-      const qW = W - 152;
-      const qH = 265;
+      let cursorY = Math.max(175 + headerH + 34, 290);
 
-      roundRect(ctx, qX, qY, qW, qH, 28);
-      ctx.fillStyle = theme.accentSoft;
+      // 하이라이트 인용구 박스
+      const qH = 250;
+      ctx.save();
+      roundRect(ctx, 76, cursorY, W - 152, qH, 26);
+      ctx.fillStyle = concept.id === "review_chat" ? "#FFE866" : concept.accentSoft;
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = theme.accent;
+      ctx.strokeStyle = concept.accent;
       ctx.stroke();
 
-      // 큰 따옴표 장식
-      ctx.font = `700 84px ${FONT_SERIF}`;
-      ctx.fillStyle = theme.accent;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "top";
-      ctx.fillText("“", qX + 36, qY + 18);
-
-      // 인용구 텍스트
-      ctx.font = `700 38px ${FONT_SERIF}`;
-      ctx.fillStyle = theme.text;
+      ctx.font = `700 35px ${FONT_KR}`;
+      ctx.fillStyle = concept.id === "review_chat" ? "#18181B" : concept.text;
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      drawWrappedText(ctx, data.highlightQuote || "", W / 2, qY + 78, qW - 110, 58, 3);
+      const qLines = wrapTextLines(ctx, s3.quote || "", W - 260, 3);
+      const qTextH = qLines.length * 52;
+      const qStartY = cursorY + (qH - qTextH) / 2;
+      qLines.forEach((line, i) => ctx.fillText(line, W / 2, qStartY + i * 52));
       ctx.restore();
 
-      // 하단 3개 세부 포인트 리스트
-      const points = (data.points || []).slice(0, 3);
-      const pStartY = 615;
-      const pH = 162;
-      const pGap = 24;
+      cursorY += qH + 38;
 
+      // 3개 세부 포인트
+      const points = (s3.points || []).slice(0, 3);
+      const pGap = 22;
+      const pH = Math.min(162, ((H - 130) - cursorY - pGap * 2) / 3);
       points.forEach((pt, idx) => {
-        const py = pStartY + idx * (pH + pGap);
+        const py = cursorY + idx * (pH + pGap);
         ctx.save();
         roundRect(ctx, 76, py, W - 152, pH, 22);
-        ctx.fillStyle = theme.cardBg;
+        ctx.fillStyle = concept.cardBg;
         ctx.fill();
         ctx.lineWidth = 1.8;
-        ctx.strokeStyle = theme.border;
+        ctx.strokeStyle = concept.border;
         ctx.stroke();
 
-        // 체크 원형 아이콘
         ctx.beginPath();
-        ctx.arc(132, py + pH / 2, 24, 0, Math.PI * 2);
-        ctx.fillStyle = theme.accent;
+        ctx.arc(130, py + pH / 2, 22, 0, Math.PI * 2);
+        ctx.fillStyle = concept.accent;
         ctx.fill();
 
-        ctx.font = `900 24px ${FONT_SANS}`;
-        ctx.fillStyle = theme.ctaText;
+        ctx.font = `900 22px ${FONT_KR}`;
+        ctx.fillStyle = concept.ctaText;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("✓", 132, py + pH / 2 + 1);
+        ctx.fillText(layout === "ox" ? "!" : "✓", 130, py + pH / 2 + 1);
 
-        // 포인트 문구
-        ctx.font = `600 28px ${FONT_SANS}`;
-        ctx.fillStyle = theme.text;
+        ctx.font = `600 27px ${FONT_KR}`;
+        ctx.fillStyle = concept.text;
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
-        const lines = wrapTextLines(ctx, pt, W - 290).slice(0, 2);
-        const totalTextH = lines.length * 42;
-        const textStartY = py + (pH - totalTextH) / 2 + 2;
-        lines.forEach((line, lIdx) => {
-          ctx.fillText(line, 180, textStartY + lIdx * 42);
-        });
+        const lines = wrapTextLines(ctx, pt, W - 280, 2);
+        const th = lines.length * 40;
+        const ty = py + (pH - th) / 2;
+        lines.forEach((line, lIdx) => ctx.fillText(line, 176, ty + lIdx * 40));
         ctx.restore();
       });
     }
 
-    function renderSlide4(theme, data) {
+    function renderSlide4(concept, s4) {
       const ctx = document.getElementById("canvas4").getContext("2d");
       ctx.clearRect(0, 0, W, H);
-      drawEditorialBase(ctx, theme, 4);
+      drawBaseCanvas(ctx, concept, 4);
 
-      drawStar4(ctx, 140, 230, 14, theme.accent, 0.55);
-      drawStar4(ctx, 940, 250, 16, theme.secondary, 0.55);
+      const safeEyebrow = (s4.eyebrow || "2027 신년운세 · 1:1 정밀 상담").replace(/인스타\s*팔로워\s*한정/g, "2027 신년운세 · 1:1 정밀 상담");
+      drawEyebrowPill(ctx, safeEyebrow, W / 2, 225, concept);
 
-      // 상단 Kicker
-      drawTagPill(ctx, data.kicker || "나만의 정밀 1:1 상담", W / 2, 225, theme);
-
-      // 메인 타이틀
       ctx.save();
-      ctx.font = `900 62px ${FONT_SANS}`;
-      ctx.fillStyle = theme.text;
+      ctx.font = `900 56px ${FONT_KR}`;
+      ctx.fillStyle = concept.text;
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      drawWrappedText(ctx, data.title || "지금 바로 모운에서 확인해 보세요", W / 2, 295, 900, 82, 2);
+      const titleH = drawWrappedText(ctx, s4.title || "지금 바로 모운에서 확인해 보세요", W / 2, 290, 900, 74, 2);
       ctx.restore();
 
-      // 3개 혜택 카드
-      const benefits = (data.benefits || []).slice(0, 3);
-      const icons = ["🎁", "🔥", "📞"];
-      const startY = 515;
-      const bH = 148;
-      const bGap = 24;
+      const benefits = [
+        { icon: "🎁", text: "신규 가입 즉시 10,000코인 무료 지급" },
+        { icon: "🔥", text: "첫 충전 시 최대 50% 추가 보너스 (3만 원 → 45,000코인)" },
+        { icon: "📞", text: "타로 · 사주 · 신점 24시간 실시간 1:1 전화상담" }
+      ];
 
-      benefits.forEach((ben, idx) => {
-        const by = startY + idx * (bH + bGap);
+      let by = Math.max(290 + titleH + 46, 500);
+      const bH = 148, bGap = 24;
+      benefits.forEach((b) => {
         ctx.save();
         roundRect(ctx, 76, by, W - 152, bH, 24);
-        ctx.fillStyle = theme.cardBg;
+        ctx.fillStyle = concept.cardBg;
         ctx.fill();
         ctx.lineWidth = 2;
-        ctx.strokeStyle = theme.border;
+        ctx.strokeStyle = concept.border;
         ctx.stroke();
 
-        // 아이콘 원형
         ctx.beginPath();
-        ctx.arc(154, by + bH / 2, 42, 0, Math.PI * 2);
-        ctx.fillStyle = theme.accentSoft;
+        ctx.arc(150, by + bH / 2, 40, 0, Math.PI * 2);
+        ctx.fillStyle = concept.accentSoft;
         ctx.fill();
 
-        ctx.font = "42px sans-serif";
+        ctx.font = "38px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(icons[idx] || "✨", 154, by + bH / 2 + 2);
+        ctx.fillText(b.icon, 150, by + bH / 2 + 2);
 
-        // 혜택 문구
-        ctx.font = `800 32px ${FONT_SANS}`;
-        ctx.fillStyle = theme.text;
+        ctx.font = `800 28px ${FONT_KR}`;
+        ctx.fillStyle = concept.text;
         ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        ctx.fillText(ben, 222, by + bH / 2 + 1, W - 330);
+        ctx.textBaseline = "top";
+        const lines = wrapTextLines(ctx, b.text, W - 320, 2);
+        const th = lines.length * 40;
+        const ty = by + (bH - th) / 2;
+        lines.forEach((line, lIdx) => ctx.fillText(line, 214, ty + lIdx * 40));
         ctx.restore();
+        by += bH + bGap;
       });
 
       // 하단 대형 CTA 버튼
+      const btnY = 1055, btnH = 106;
       ctx.save();
-      const btnX = 76;
-      const btnY = 1055;
-      const btnW = W - 152;
-      const btnH = 108;
-      roundRect(ctx, btnX, btnY, btnW, btnH, 54);
-      ctx.fillStyle = theme.accent;
+      roundRect(ctx, 76, btnY, W - 152, btnH, 53);
+      ctx.fillStyle = concept.accent;
       ctx.fill();
 
-      ctx.font = `900 34px ${FONT_SANS}`;
-      ctx.fillStyle = theme.ctaText;
+      ctx.font = `900 32px ${FONT_KR}`;
+      ctx.fillStyle = concept.ctaText;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(`👉  ${data.ctaButton || "프로필 링크에서 무료 코인 받기"}`, W / 2, btnY + btnH / 2 + 2, btnW - 60);
+      ctx.fillText(s4.ctaButton || "프로필 링크에서 무료 코인 받기 →", W / 2, btnY + btnH / 2 + 2, W - 220);
       ctx.restore();
     }
 
     function renderAllCanvases() {
-      const theme = THEMES[appState.themeId] || THEMES.cream;
-      const c = appState.content;
-      renderSlide1(theme, c.slide1);
-      renderSlide2(theme, c.slide2);
-      renderSlide3(theme, c.slide3);
-      renderSlide4(theme, c.slide4);
-      document.getElementById("currentThemeBadge").textContent = theme.name;
+      const concept = CONCEPTS[state.conceptId] || CONCEPTS.editorial_cream;
+      const d = state.data;
+      renderSlide1(concept, d.layout || "tarot", d.slide1);
+      renderSlide2(concept, d.layout || "tarot", d.slide2);
+      renderSlide3(concept, d.layout || "tarot", d.slide3);
+      renderSlide4(concept, d.slide4);
+
+      document.getElementById("badgeConcept").textContent = concept.name;
+      document.getElementById("badgeLayout").textContent = LAYOUT_LABELS[d.layout] || LAYOUT_LABELS.tarot;
     }
 
     // =========================================================================
-    // 7-7. Gemini API 호출 (Structured JSON + Exponential Backoff)
+    // 8-9. 컨셉 자동 순환 · 프리셋 선택 · Gemini AI 생성 (GitHub 안전)
     // =========================================================================
-    async function fetchWithBackoff(url, options, maxRetries = 3) {
-      let delay = 1000;
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        try {
-          const res = await fetch(url, options);
-          if (res.ok) return res;
-          if (res.status === 429 || res.status >= 500) {
-            if (attempt < maxRetries) {
-              await new Promise((r) => setTimeout(r, delay));
-              delay *= 2;
-              continue;
-            }
-          }
-          const errText = await res.text();
-          throw new Error(`API 오류 (${res.status}): ${errText.slice(0, 120)}`);
-        } catch (err) {
-          if (attempt < maxRetries) {
-            await new Promise((r) => setTimeout(r, delay));
-            delay *= 2;
-            continue;
-          }
-          throw err;
-        }
+    function rotateConceptIfEnabled() {
+      if (!state.autoRotate) return;
+      const keys = Object.keys(CONCEPTS).filter((k) => k !== state.conceptId);
+      state.conceptId = keys[Math.floor(Math.random() * keys.length)];
+      renderConceptSwatches();
+    }
+
+    function pickNextPreset(category) {
+      let pool = PRESETS.map((p, idx) => ({ p, idx }));
+      if (category !== "random") {
+        pool = pool.filter((x) => x.p.category === category);
+      }
+      const filtered = pool.filter((x) => x.idx !== state.lastPresetIndex);
+      const chosen = (filtered.length ? filtered : pool)[Math.floor(Math.random() * (filtered.length ? filtered.length : pool.length))];
+      state.lastPresetIndex = chosen.idx;
+      return JSON.parse(JSON.stringify(chosen.p));
+    }
+
+    function updateApiModeBadge() {
+      const key = localStorage.getItem(STORAGE_API_KEY);
+      const badge = document.getElementById("apiModeBadge");
+      if (key) {
+        badge.textContent = "🟢 Gemini AI 연결됨";
+        badge.className = "px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+      } else {
+        badge.textContent = "⚪ 내장 프리셋 모드";
+        badge.className = "px-2 py-0.5 text-[10px] font-bold rounded-full bg-zinc-800 text-zinc-300 border border-white/10";
       }
     }
 
-    async function generateWithAI() {
-      const topicEl = document.getElementById("topicInput");
-      const catMeta = CATEGORY_META[appState.category];
-      const userTopic = topicEl.value.trim() || catMeta.suggestions[0];
+    function setLoading(isLoading, msg = "") {
+      const btn = document.getElementById("btnGenerate");
+      const sp = document.getElementById("genSpinner");
+      const txt = document.getElementById("genBtnText");
+      const banner = document.getElementById("loadingBanner");
+      const bTxt = document.getElementById("loadingBannerText");
+      const canvases = document.querySelectorAll(".studio-canvas");
 
-      const btn = document.getElementById("btnGenerateAI");
-      const spinner = document.getElementById("aiSpinner");
-      const btnText = document.getElementById("aiBtnText");
+      btn.disabled = isLoading;
+      if (isLoading) {
+        sp.classList.remove("hidden");
+        txt.textContent = "생성 중...";
+        banner.classList.remove("hidden");
+        banner.classList.add("flex");
+        bTxt.textContent = msg;
+        canvases.forEach((c) => c.classList.add("canvas-loading"));
+      } else {
+        sp.classList.add("hidden");
+        txt.textContent = "✨ 새로 만들기";
+        banner.classList.add("hidden");
+        banner.classList.remove("flex");
+        canvases.forEach((c) => c.classList.remove("canvas-loading"));
+      }
+    }
 
-      btn.disabled = true;
-      spinner.classList.remove("hidden");
-      btnText.textContent = "AI가 카드뉴스 제작 중...";
+    async function handleGenerate() {
+      rotateConceptIfEnabled();
+      const apiKey = localStorage.getItem(STORAGE_API_KEY) || "";
+      const model = localStorage.getItem(STORAGE_MODEL_KEY) || "gemini-2.5-flash";
+      const topic = document.getElementById("topicInput").value.trim();
+      const conceptName = CONCEPTS[state.conceptId].name;
 
-      // 사용자가 API 설정에 키를 저장해둔 경우 사용, 없으면 빈 문자열(내장 환경 자동 주입)
-      const savedKey = localStorage.getItem(STORAGE_API_KEY) || "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${savedKey}`;
+      // API 키가 없으면 즉시 내장 프리셋으로 전환
+      if (!apiKey) {
+        state.data = pickNextPreset(state.category);
+        syncEditor();
+        renderAllCanvases();
+        showToast(`✨ [${conceptName}] 새 카드뉴스가 생성되었습니다! (내장 프리셋)`, "success");
+        return;
+      }
 
-      const systemInstruction = `너는 한국 최고의 MZ 감성 운세·타로 인스타그램 에디터(포스텔러 스타일)이자 전화운세 플랫폼 '모두의 운세 모운(moun.co.kr)'의 퍼포먼스 마케터야.
-규칙:
-1. 뻔하고 오글거리는 말투 금지. 공감되고 위트 있고 저장·공유하고 싶은 펀치감 있는 한국어 카피로 작성해.
-2. 카드뉴스 4장 분량에 맞게 각 항목은 모바일에서 한눈에 읽히도록 간결하고 리듬감 있게 써줘.
-3. 4장(CTA)에는 절대로 '인스타 팔로워 한정' 같은 문구를 넣지 마. 대신 '신규 가입 즉시 10,000코인 무료 지급', '첫 충전 시 최대 50% 추가 보너스', '24시간 타로·사주·신점 1:1 전화상담' 혜택을 자연스럽게 담아줘.
-4. 반드시 지정된 JSON 스키마만 반환해.`;
+      // API 키가 있으면 Gemini API 호출
+      setLoading(true, `Gemini AI가 [${conceptName}] 컨셉으로 새 카드뉴스를 작성 중입니다...`);
+      const targetCat = state.category === "random"
+        ? ["tarot", "saju", "sinjeom", "review"][Math.floor(Math.random() * 4)]
+        : state.category;
+      const layoutMap = { tarot: "tarot", saju: "list", sinjeom: "ox", review: "review" };
+      const targetLayout = layoutMap[targetCat];
 
-      const userPrompt = `카테고리: ${catMeta.label}
-주제: ${userTopic}
-현재 시점: 2026년 12월 (다가오는 해는 2027년 정미년)
-
-위 주제로 모운(moun.co.kr) 공식 인스타그램에 올릴 4장짜리 카드뉴스 텍스트와 인스타 본문+해시태그를 새로 만들어줘.`;
-
-      const payload = {
-        contents: [{ parts: [{ text: userPrompt }] }],
-        systemInstruction: { parts: [{ text: systemInstruction }] },
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              slide1: {
-                type: "OBJECT",
-                properties: {
-                  kicker: { type: "STRING" },
-                  title: { type: "STRING" },
-                  subtitle: { type: "STRING" },
-                  visualTag: { type: "STRING" }
-                },
-                required: ["kicker", "title", "subtitle", "visualTag"]
-              },
-              slide2: {
-                type: "OBJECT",
-                properties: {
-                  header: { type: "STRING" },
-                  items: {
-                    type: "ARRAY",
-                    items: {
-                      type: "OBJECT",
-                      properties: {
-                        label: { type: "STRING" },
-                        headline: { type: "STRING" },
-                        desc: { type: "STRING" }
-                      },
-                      required: ["label", "headline", "desc"]
-                    }
-                  }
-                },
-                required: ["header", "items"]
-              },
-              slide3: {
-                type: "OBJECT",
-                properties: {
-                  header: { type: "STRING" },
-                  highlightQuote: { type: "STRING" },
-                  points: {
-                    type: "ARRAY",
-                    items: { type: "STRING" }
-                  }
-                },
-                required: ["header", "highlightQuote", "points"]
-              },
-              slide4: {
-                type: "OBJECT",
-                properties: {
-                  kicker: { type: "STRING" },
-                  title: { type: "STRING" },
-                  benefits: {
-                    type: "ARRAY",
-                    items: { type: "STRING" }
-                  },
-                  ctaButton: { type: "STRING" }
-                },
-                required: ["kicker", "title", "benefits", "ctaButton"]
-              },
-              caption: { type: "STRING" }
-            },
-            required: ["slide1", "slide2", "slide3", "slide4", "caption"]
-          }
-        }
-      };
+      const prompt = `너는 한국 최고의 MZ 감성 운세·타로 인스타그램 에디터(포스텔러 스타일)이자 '모두의 운세 모운(moun.co.kr)' 마케터야.
+카테고리: ${targetCat} / 레이아웃: ${targetLayout} / 컨셉: ${conceptName} / 현재 시점: 2026년 12월(다가오는 해: 2027년 정미년).
+${topic ? `사용자 지정 주제: ${topic}` : "트렌디하고 저장·공유를 부르는 새로운 주제를 직접 기획해줘."}
+주의: slide4.eyebrow에는 절대 '인스타 팔로워 한정' 문구를 쓰지 마.
+반드시 아래 JSON 형식으로만 응답해:
+{
+  "slide1": { "eyebrow": "짧은 태그", "title": "2줄 이내 임팩트 제목(\\n 가능)", "subtitle": "1~2줄 부제", "badge": "짧은 배지" },
+  "slide2": { "title": "2장 제목", "items": [ {"label":"01 또는 O/X 또는 띠","headline":"짧은 제목","desc":"1~2줄 설명"} (정확히 4개) ] },
+  "slide3": { "title": "3장 제목", "quote": "핵심 한 줄 강조(\\n 가능)", "points": ["포인트1", "포인트2", "포인트3"] },
+  "slide4": { "eyebrow": "2027 신년운세 · 1:1 정밀 상담", "title": "2줄 이내 CTA 제목", "ctaButton": "프로필 링크에서 무료 코인 받기 →" },
+  "caption": "인스타그램 본문 및 해시태그"
+}`;
 
       try {
-        const res = await fetchWithBackoff(apiUrl, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
-        const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error("AI 응답이 비어 있습니다.");
+        const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+        const parsed = JSON.parse(cleaned);
 
-        const parsed = JSON.parse(rawText);
-        appState.content = parsed;
-        syncEditorFromState();
+        state.data = {
+          category: targetCat,
+          layout: targetLayout,
+          slide1: parsed.slide1 || PRESETS[0].slide1,
+          slide2: parsed.slide2 || PRESETS[0].slide2,
+          slide3: parsed.slide3 || PRESETS[0].slide3,
+          slide4: parsed.slide4 || PRESETS[0].slide4,
+          caption: parsed.caption || PRESETS[0].caption
+        };
+        syncEditor();
         renderAllCanvases();
-        showToast("✨ 새로운 카드뉴스 4장과 인스타 본문이 생성되었습니다!");
+        showToast(`✅ Gemini AI [${conceptName}] 생성 완료!`, "success");
       } catch (err) {
         console.error(err);
-        showToast("⚠️ AI 생성 실패: 우측 상단 ⚙️ API 설정을 확인하거나 '🎲 랜덤 예시'를 이용해 주세요.");
+        state.data = pickNextPreset(state.category);
+        syncEditor();
+        renderAllCanvases();
+        showToast(`⚠️ API 호출 실패(${err.message}) → 내장 프리셋으로 안전 전환했습니다.`, "warn");
       } finally {
-        btn.disabled = false;
-        spinner.classList.add("hidden");
-        btnText.textContent = "✨ AI로 새로 만들기";
+        setLoading(false);
       }
     }
 
     // =========================================================================
-    // 7-8. UI 렌더링 (테마 스와치, 카테고리 탭, 추천 칩, 인라인 에디터)
+    // 8-10. UI 렌더링 · 실시간 편집 · PNG 저장 · 캡션 복사
     // =========================================================================
-    function renderThemeSwatches() {
-      const container = document.getElementById("themeSwatches");
-      container.innerHTML = "";
-      Object.values(THEMES).forEach((t) => {
-        const active = appState.themeId === t.id;
+    function renderConceptSwatches() {
+      const box = document.getElementById("conceptSwatches");
+      box.innerHTML = "";
+      Object.values(CONCEPTS).forEach((c) => {
+        const active = state.conceptId === c.id;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 border transition cursor-pointer ${
-          active
-            ? "bg-white/15 border-white text-white shadow"
-            : "bg-[#0e1017] border-white/10 text-zinc-400 hover:text-zinc-200 hover:border-white/25"
+        btn.className = `px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border transition cursor-pointer ${
+          active ? "bg-white/15 border-white text-white" : "bg-[#0e1017] border-white/10 text-zinc-400 hover:text-zinc-200"
         }`;
-        btn.innerHTML = `
-          <span class="w-4 h-4 rounded-full border border-white/30 flex overflow-hidden shrink-0">
-            <span class="w-1/2 h-full" style="background:${t.swatch[0]}"></span>
-            <span class="w-1/2 h-full" style="background:${t.swatch[1]}"></span>
-          </span>
-          <span>${t.name}</span>
-        `;
+        btn.innerHTML = `<span class="w-3 h-3 rounded-full border border-white/30 flex overflow-hidden shrink-0"><span class="w-1/2 h-full" style="background:${c.swatch[0]}"></span><span class="w-1/2 h-full" style="background:${c.swatch[1]}"></span></span><span>${c.name}</span>`;
         btn.addEventListener("click", () => {
-          appState.themeId = t.id;
-          renderThemeSwatches();
+          state.conceptId = c.id;
+          renderConceptSwatches();
           renderAllCanvases();
         });
-        container.appendChild(btn);
+        box.appendChild(btn);
       });
     }
 
-    function updateCategoryUI(catId, loadPreset = true) {
-      appState.category = catId;
-      const meta = CATEGORY_META[catId];
-
-      // 탭 활성화 스타일
+    function updateCategoryTabs() {
       document.querySelectorAll(".cat-tab").forEach((el) => {
-        const isCurrent = el.dataset.cat === catId;
-        el.className = `cat-tab px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer ${
-          isCurrent
-            ? "bg-rose-500 text-white shadow-md shadow-rose-500/20"
-            : "text-zinc-400 hover:text-white hover:bg-white/5"
+        const active = el.dataset.cat === state.category;
+        el.className = `cat-tab px-3 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+          active ? "bg-[#EF2B3A] text-white shadow" : "text-zinc-400 hover:text-white hover:bg-white/5"
         }`;
       });
-
-      // 입력창 플레이스홀더 & 추천 칩 갱신
-      document.getElementById("topicInput").placeholder = meta.placeholder;
-      const chipsEl = document.getElementById("suggestionChips");
-      chipsEl.innerHTML = "";
-      meta.suggestions.forEach((s) => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "px-2.5 py-1 rounded-lg bg-[#0e1017] hover:bg-zinc-800 border border-white/10 text-[11px] text-zinc-300 hover:text-white transition cursor-pointer";
-        chip.textContent = s;
-        chip.addEventListener("click", () => {
-          document.getElementById("topicInput").value = s;
-        });
-        chipsEl.appendChild(chip);
-      });
-
-      if (loadPreset) {
-        appState.themeId = meta.defaultTheme;
-        appState.presetIndex = 0;
-        appState.content = JSON.parse(JSON.stringify(PRESETS[catId][0]));
-        renderThemeSwatches();
-        syncEditorFromState();
-        renderAllCanvases();
-      }
     }
 
-    function syncEditorFromState() {
-      const c = appState.content;
-      document.getElementById("edS1Kicker").value = c.slide1.kicker || "";
-      document.getElementById("edS1Title").value = c.slide1.title || "";
-      document.getElementById("edS1Sub").value = c.slide1.subtitle || "";
-      document.getElementById("edS1Tag").value = c.slide1.visualTag || "";
+    function escapeAttr(str) {
+      return String(str || "").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
 
-      document.getElementById("edS2Header").value = c.slide2.header || "";
-      const s2Box = document.getElementById("edS2ItemsContainer");
+    function syncEditor() {
+      const d = state.data;
+      document.getElementById("edS1Eyebrow").value = d.slide1.eyebrow || "";
+      document.getElementById("edS1Title").value = d.slide1.title || "";
+      document.getElementById("edS1Sub").value = d.slide1.subtitle || "";
+      document.getElementById("edS1Badge").value = d.slide1.badge || "";
+
+      document.getElementById("edS2Title").value = d.slide2.title || "";
+      const s2Box = document.getElementById("edS2Items");
       s2Box.innerHTML = "";
-      (c.slide2.items || []).slice(0, 4).forEach((item, i) => {
-        const wrap = document.createElement("div");
-        wrap.className = "p-2 rounded-lg bg-zinc-900/70 border border-white/5 space-y-1";
-        wrap.innerHTML = `
+      (d.slide2.items || []).slice(0, 4).forEach((it, idx) => {
+        const div = document.createElement("div");
+        div.className = "p-2 rounded-lg bg-zinc-900/70 border border-white/5 space-y-1";
+        div.innerHTML = `
           <div class="flex gap-1.5">
-            <input data-idx="${i}" data-field="label" value="${escapeHtml(item.label)}" class="s2-in w-14 px-2 py-1 rounded bg-zinc-950 border border-white/10 text-rose-300 font-bold outline-none" />
-            <input data-idx="${i}" data-field="headline" value="${escapeHtml(item.headline)}" class="s2-in flex-1 px-2 py-1 rounded bg-zinc-950 border border-white/10 text-white outline-none" />
+            <input data-i="${idx}" data-f="label" value="${escapeAttr(it.label)}" class="s2-ed w-14 px-2 py-1 rounded bg-zinc-950 border border-white/10 text-rose-300 font-bold outline-none" />
+            <input data-i="${idx}" data-f="headline" value="${escapeAttr(it.headline)}" class="s2-ed flex-1 px-2 py-1 rounded bg-zinc-950 border border-white/10 text-white outline-none" />
           </div>
-          <input data-idx="${i}" data-field="desc" value="${escapeHtml(item.desc)}" class="s2-in w-full px-2 py-1 rounded bg-zinc-950 border border-white/10 text-zinc-300 outline-none" />
+          <input data-i="${idx}" data-f="desc" value="${escapeAttr(it.desc)}" class="s2-ed w-full px-2 py-1 rounded bg-zinc-950 border border-white/10 text-zinc-300 outline-none" />
         `;
-        s2Box.appendChild(wrap);
+        s2Box.appendChild(div);
       });
-      s2Box.querySelectorAll(".s2-in").forEach((inp) => {
+      s2Box.querySelectorAll(".s2-ed").forEach((inp) => {
         inp.addEventListener("input", (e) => {
-          const idx = Number(e.target.dataset.idx);
-          const field = e.target.dataset.field;
-          appState.content.slide2.items[idx][field] = e.target.value;
+          state.data.slide2.items[Number(e.target.dataset.i)][e.target.dataset.f] = e.target.value;
           renderAllCanvases();
         });
       });
 
-      document.getElementById("edS3Header").value = c.slide3.header || "";
-      document.getElementById("edS3Quote").value = c.slide3.highlightQuote || "";
-      document.getElementById("edS3P0").value = c.slide3.points?.[0] || "";
-      document.getElementById("edS3P1").value = c.slide3.points?.[1] || "";
-      document.getElementById("edS3P2").value = c.slide3.points?.[2] || "";
+      document.getElementById("edS3Title").value = d.slide3.title || "";
+      document.getElementById("edS3Quote").value = d.slide3.quote || "";
+      document.getElementById("edS3P0").value = d.slide3.points?.[0] || "";
+      document.getElementById("edS3P1").value = d.slide3.points?.[1] || "";
+      document.getElementById("edS3P2").value = d.slide3.points?.[2] || "";
 
-      document.getElementById("edS4Kicker").value = c.slide4.kicker || "";
-      document.getElementById("edS4Title").value = c.slide4.title || "";
-      document.getElementById("edS4B0").value = c.slide4.benefits?.[0] || "";
-      document.getElementById("edS4B1").value = c.slide4.benefits?.[1] || "";
-      document.getElementById("edS4B2").value = c.slide4.benefits?.[2] || "";
-      document.getElementById("edS4Cta").value = c.slide4.ctaButton || "";
-
-      document.getElementById("captionTextarea").value = c.caption || "";
+      document.getElementById("edS4Eyebrow").value = d.slide4.eyebrow || "";
+      document.getElementById("edS4Title").value = d.slide4.title || "";
+      document.getElementById("edS4Cta").value = d.slide4.ctaButton || "";
+      document.getElementById("captionTextarea").value = d.caption || "";
     }
 
-    function escapeHtml(str) {
-      return String(str || "").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-
-    // =========================================================================
-    // 7-9. PNG 다운로드 & 클립보드 복사
-    // =========================================================================
     function downloadSlide(num) {
       try {
         const canvas = document.getElementById(`canvas${num}`);
-        const filename = `moun_${appState.category}_0${num}.png`;
         const a = document.createElement("a");
-        a.download = filename;
+        a.download = `moun_${state.conceptId}_0${num}.png`;
         a.href = canvas.toDataURL("image/png");
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        showToast(`✅ ${filename} 저장을 시작했습니다.`);
-      } catch (err) {
-        console.error(err);
-        showToast("이미지를 우클릭하여 '이미지를 다른 이름으로 저장'해 주세요.");
+        showToast(`✅ ${num}번 카드 PNG 저장을 시작했습니다.`, "success");
+      } catch (e) {
+        showToast("이미지를 우클릭 → '이미지를 다른 이름으로 저장'해 주세요.", "warn");
       }
     }
 
@@ -1772,151 +1868,175 @@
       ta.select();
       ta.setSelectionRange(0, 99999);
       let ok = false;
-      try {
-        ok = document.execCommand("copy");
-      } catch (e) {
-        ok = false;
-      }
+      try { ok = document.execCommand("copy"); } catch (_) {}
       if (ok) {
         const btn = document.getElementById("btnCopyCaption");
         const orig = btn.textContent;
-        btn.textContent = "✅ 복사됨!";
-        showToast("📋 인스타 본문과 해시태그가 복사되었습니다!");
+        btn.textContent = "✅ 복사 완료!";
+        showToast("📋 인스타 본문과 해시태그가 복사되었습니다!", "success");
         setTimeout(() => { btn.textContent = orig; }, 1800);
       } else {
-        showToast("텍스트를 직접 선택해 복사(Ctrl+C)해 주세요.");
+        showToast("텍스트를 직접 선택해 복사(Ctrl+C)해 주세요.", "warn");
       }
     }
 
     // =========================================================================
-    // 7-10. 이벤트 바인딩 & 초기화
+    // 8-11. 이벤트 바인딩 & 초기화 (document.fonts.ready 대기)
     // =========================================================================
     function bindEvents() {
-      // 카테고리 탭
       document.querySelectorAll(".cat-tab").forEach((btn) => {
-        btn.addEventListener("click", () => updateCategoryUI(btn.dataset.cat, true));
+        btn.addEventListener("click", () => {
+          state.category = btn.dataset.cat;
+          updateCategoryTabs();
+          state.data = pickNextPreset(state.category);
+          syncEditor();
+          renderAllCanvases();
+        });
       });
 
-      // AI 생성 & 랜덤 예시
-      document.getElementById("btnGenerateAI").addEventListener("click", generateWithAI);
+      document.getElementById("autoRotateToggle").addEventListener("change", (e) => {
+        state.autoRotate = e.target.checked;
+      });
+
+      document.getElementById("btnGenerate").addEventListener("click", handleGenerate);
       document.getElementById("topicInput").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") generateWithAI();
+        if (e.key === "Enter") handleGenerate();
       });
 
-      document.getElementById("btnRandomPreset").addEventListener("click", () => {
-        const list = PRESETS[appState.category];
-        appState.presetIndex = (appState.presetIndex + 1) % list.length;
-        // 테마도 랜덤 순환
-        const themeKeys = Object.keys(THEMES);
-        const nextTheme = themeKeys[(themeKeys.indexOf(appState.themeId) + 1) % themeKeys.length];
-        appState.themeId = nextTheme;
-        appState.content = JSON.parse(JSON.stringify(list[appState.presetIndex]));
-        renderThemeSwatches();
-        syncEditorFromState();
-        renderAllCanvases();
-        showToast(`🎲 '${THEMES[nextTheme].name}' 테마로 예시를 적용했습니다.`);
-      });
-
-      // 로고 업로드 & 초기화
-      const logoInput = document.getElementById("logoFileInput");
-      document.getElementById("btnUploadLogo").addEventListener("click", () => logoInput.click());
-      logoInput.addEventListener("change", (e) => {
+      // 로고 업로드/초기화
+      const logoIn = document.getElementById("logoFileInput");
+      document.getElementById("btnUploadLogo").addEventListener("click", () => logoIn.click());
+      logoIn.addEventListener("change", (e) => {
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = (ev) => {
           const dataUrl = ev.target.result;
           try { localStorage.setItem(STORAGE_LOGO_KEY, dataUrl); } catch (_) {}
-          loadLogoFromDataUrl(dataUrl);
-          showToast("🖼️ 모운 로고가 저장되어 모든 카드에 자동 적용되었습니다!");
+          const img = new Image();
+          img.onload = () => {
+            processLogoImage(img, "upload");
+            showToast("🖼️ 로고가 저장되어 모든 테마에 자동 적용되었습니다!", "success");
+          };
+          img.src = dataUrl;
         };
         reader.readAsDataURL(file);
       });
 
       document.getElementById("btnResetLogo").addEventListener("click", () => {
         localStorage.removeItem(STORAGE_LOGO_KEY);
-        appState.logoLightCanvas = null;
-        appState.logoDarkCanvas = null;
-        document.getElementById("logoBtnLabel").textContent = "모운 로고 업로드";
-        document.getElementById("btnResetLogo").classList.add("hidden");
+        state.logoLightCanvas = null;
+        state.logoDarkCanvas = null;
+        state.logoSource = "default";
+        updateLogoBadge();
         renderAllCanvases();
         showToast("로고가 기본 텍스트 로고로 초기화되었습니다.");
       });
 
-      // API 설정 모달
-      const apiModal = document.getElementById("apiModal");
-      const apiInput = document.getElementById("apiKeyInput");
+      // API 모달
+      const modal = document.getElementById("apiModal");
+      const keyIn = document.getElementById("apiKeyInput");
+      const modelSel = document.getElementById("apiModelSelect");
+      const testRes = document.getElementById("apiTestResult");
+
       document.getElementById("btnOpenApiModal").addEventListener("click", () => {
-        apiInput.value = localStorage.getItem(STORAGE_API_KEY) || "";
-        apiModal.classList.remove("hidden");
-        apiModal.classList.add("flex");
+        keyIn.value = localStorage.getItem(STORAGE_API_KEY) || "";
+        modelSel.value = localStorage.getItem(STORAGE_MODEL_KEY) || "gemini-2.5-flash";
+        testRes.classList.add("hidden");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
       });
       document.getElementById("btnCloseApiModal").addEventListener("click", () => {
-        apiModal.classList.add("hidden");
-        apiModal.classList.remove("flex");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      });
+      document.getElementById("btnToggleKeyVis").addEventListener("click", (e) => {
+        const isPw = keyIn.type === "password";
+        keyIn.type = isPw ? "text" : "password";
+        e.target.textContent = isPw ? "숨김" : "보기";
+      });
+      document.getElementById("btnTestApi").addEventListener("click", async () => {
+        const k = keyIn.value.trim();
+        const m = modelSel.value;
+        if (!k) {
+          testRes.textContent = "⚠️ 먼저 API 키를 입력해 주세요.";
+          testRes.className = "px-3 py-2 rounded-xl text-xs font-semibold border bg-amber-950/60 text-amber-200 border-amber-500/40";
+          return;
+        }
+        testRes.textContent = "⏳ Gemini API 연결 확인 중...";
+        testRes.className = "px-3 py-2 rounded-xl text-xs font-semibold border bg-zinc-900 text-zinc-300 border-white/10";
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${k}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: "OK" }] }] })
+          });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          testRes.textContent = "✅ 연결 성공! 이제 저장 버튼을 눌러 사용해 보세요.";
+          testRes.className = "px-3 py-2 rounded-xl text-xs font-semibold border bg-emerald-950/60 text-emerald-200 border-emerald-500/40";
+        } catch (err) {
+          testRes.textContent = `❌ 연결 실패 (${err.message}) — 키를 다시 확인해 주세요.`;
+          testRes.className = "px-3 py-2 rounded-xl text-xs font-semibold border bg-rose-950/60 text-rose-200 border-rose-500/40";
+        }
       });
       document.getElementById("btnSaveApiKey").addEventListener("click", () => {
-        const val = apiInput.value.trim();
-        if (val) localStorage.setItem(STORAGE_API_KEY, val);
+        const k = keyIn.value.trim();
+        if (k) localStorage.setItem(STORAGE_API_KEY, k);
         else localStorage.removeItem(STORAGE_API_KEY);
-        apiModal.classList.add("hidden");
-        apiModal.classList.remove("flex");
-        showToast("⚙️ API 설정이 저장되었습니다.");
+        localStorage.setItem(STORAGE_MODEL_KEY, modelSel.value);
+        updateApiModeBadge();
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        showToast("⚙️ API 설정이 저장되었습니다.", "success");
       });
       document.getElementById("btnClearApiKey").addEventListener("click", () => {
-        apiInput.value = "";
+        keyIn.value = "";
         localStorage.removeItem(STORAGE_API_KEY);
-        showToast("API 키를 비웠습니다. (기본 내장 환경 사용)");
+        updateApiModeBadge();
+        testRes.classList.add("hidden");
+        showToast("API 키가 삭제되었습니다. (내장 프리셋 모드)");
       });
 
-      // 인라인 에디터 토글 & 바인딩
-      const editor = document.getElementById("inlineEditor");
-      document.getElementById("btnToggleEditor").addEventListener("click", () => editor.classList.toggle("hidden"));
-      document.getElementById("btnCloseEditor").addEventListener("click", () => editor.classList.add("hidden"));
+      // 텍스트 직접 수정 서랍
+      const ed = document.getElementById("inlineEditor");
+      document.getElementById("btnToggleEditor").addEventListener("click", () => ed.classList.toggle("hidden"));
+      document.getElementById("btnCloseEditor").addEventListener("click", () => ed.classList.add("hidden"));
 
-      const bindField = (id, setter) => {
-        document.getElementById(id).addEventListener("input", (e) => {
-          setter(e.target.value);
-          renderAllCanvases();
-        });
-      };
-      bindField("edS1Kicker", (v) => appState.content.slide1.kicker = v);
-      bindField("edS1Title", (v) => appState.content.slide1.title = v);
-      bindField("edS1Sub", (v) => appState.content.slide1.subtitle = v);
-      bindField("edS1Tag", (v) => appState.content.slide1.visualTag = v);
-      bindField("edS2Header", (v) => appState.content.slide2.header = v);
-      bindField("edS3Header", (v) => appState.content.slide3.header = v);
-      bindField("edS3Quote", (v) => appState.content.slide3.highlightQuote = v);
-      bindField("edS3P0", (v) => appState.content.slide3.points[0] = v);
-      bindField("edS3P1", (v) => appState.content.slide3.points[1] = v);
-      bindField("edS3P2", (v) => appState.content.slide3.points[2] = v);
-      bindField("edS4Kicker", (v) => appState.content.slide4.kicker = v);
-      bindField("edS4Title", (v) => appState.content.slide4.title = v);
-      bindField("edS4B0", (v) => appState.content.slide4.benefits[0] = v);
-      bindField("edS4B1", (v) => appState.content.slide4.benefits[1] = v);
-      bindField("edS4B2", (v) => appState.content.slide4.benefits[2] = v);
-      bindField("edS4Cta", (v) => appState.content.slide4.ctaButton = v);
+      const bindIn = (id, fn) => document.getElementById(id).addEventListener("input", (e) => { fn(e.target.value); renderAllCanvases(); });
+      bindIn("edS1Eyebrow", (v) => state.data.slide1.eyebrow = v);
+      bindIn("edS1Title", (v) => state.data.slide1.title = v);
+      bindIn("edS1Sub", (v) => state.data.slide1.subtitle = v);
+      bindIn("edS1Badge", (v) => state.data.slide1.badge = v);
+      bindIn("edS2Title", (v) => state.data.slide2.title = v);
+      bindIn("edS3Title", (v) => state.data.slide3.title = v);
+      bindIn("edS3Quote", (v) => state.data.slide3.quote = v);
+      bindIn("edS3P0", (v) => state.data.slide3.points[0] = v);
+      bindIn("edS3P1", (v) => state.data.slide3.points[1] = v);
+      bindIn("edS3P2", (v) => state.data.slide3.points[2] = v);
+      bindIn("edS4Eyebrow", (v) => state.data.slide4.eyebrow = v);
+      bindIn("edS4Title", (v) => state.data.slide4.title = v);
+      bindIn("edS4Cta", (v) => state.data.slide4.ctaButton = v);
 
-      // 4장 전체 저장 & 캡션 복사
-      document.getElementById("btnDownloadAll").addEventListener("click", () => {
+      document.getElementById("btnDownloadAllTop").addEventListener("click", () => {
         showToast("4장 전체 PNG 저장을 시작합니다...");
-        [1, 2, 3, 4].forEach((n, i) => setTimeout(() => downloadSlide(n), i * 380));
+        [1, 2, 3, 4].forEach((n, i) => setTimeout(() => downloadSlide(n), i * 360));
       });
       document.getElementById("btnCopyCaption").addEventListener("click", copyCaption);
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
       bindEvents();
-      updateCategoryUI("tarot", true);
+      updateCategoryTabs();
+      renderConceptSwatches();
+      updateApiModeBadge();
+      syncEditor();
+      tryAutoLoadLogo();
 
-      // 저장된 모운 로고 자동 복원
-      const savedLogo = localStorage.getItem(STORAGE_LOGO_KEY);
-      if (savedLogo) loadLogoFromDataUrl(savedLogo);
-
-      // 웹폰트 로드 완료 후 선명하게 재렌더링
+      // 폰트 로드 완료 대기 후 선명하게 렌더링
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => renderAllCanvases());
+        try { await document.fonts.ready; } catch (_) {}
       }
+      renderAllCanvases();
     });
   </script>
 </body>
